@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getWrapped } from "@/lib/wrapped";
+import { RefreshButton } from "./refresh-button";
 
 export default async function WrappedCoverPage({
   params,
@@ -26,6 +27,7 @@ export default async function WrappedCoverPage({
           Compartilhar
         </Link>
       </div>
+      <RefreshButton username={metrics.username} />
     </main>
   );
 }
