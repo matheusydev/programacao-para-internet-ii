@@ -6,13 +6,7 @@ import { GithubApiError } from "./github";
 import { generateWrappedMetrics } from "./metrics";
 import { getWrapped, insertReaction, saveWrapped } from "./wrapped";
 import type { ReactionKind } from "./types";
-
-export type ActionState = {
-  status: "idle" | "error" | "success";
-  message: string;
-};
-
-export const initialActionState: ActionState = { status: "idle", message: "" };
+import type { ActionState } from "./action-types";
 
 function isValidUsername(username: string) {
   return /^[a-zA-Z0-9](?:-?[a-zA-Z0-9]){0,38}$/.test(username);

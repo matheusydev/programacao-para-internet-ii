@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { reagir, initialActionState } from "@/lib/actions";
+import { reagir } from "@/lib/actions";
+import { initialActionState } from "@/lib/action-types";
 import type { ReactionCounts } from "@/lib/types";
 
 const reactions = [

@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { atualizarWrapped, initialActionState } from "@/lib/actions";
+import { atualizarWrapped } from "@/lib/actions";
+import { initialActionState } from "@/lib/action-types";
 
 export function RefreshButton({ username }: { username: string }) {
   const [state, formAction, pending] = useActionState(atualizarWrapped, initialActionState);
