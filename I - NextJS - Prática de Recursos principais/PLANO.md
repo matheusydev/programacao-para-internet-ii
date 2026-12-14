@@ -12,7 +12,7 @@ Cada etapa deve ser implementada, executada e revisada antes de avançar. Ao fin
 2. **Layouts (código concluído; validar após instalar dependências):** criar o layout raiz com metadata e `next/font`; estruturar o layout do player para manter a barra de progresso entre telas.
 3. **Navegação (código concluído; validar após instalar dependências):** ligar telas e páginas com `Link`; usar `useRouter` no player para avanço automático e navegação pelas setas.
 4. **Loading e streaming (código concluído; validar após instalar dependências):** adicionar `loading.tsx` às telas da retrospectiva e dois limites `Suspense` independentes na Home ou no Ranking.
-5. **Erros e estados vazios:** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
+5. **Erros e estados vazios (código parcial; usuário inexistente será ligado na etapa 7):** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
 6. **Server Components:** manter páginas e consultas como Server Components; restringir componentes Client às interações do player, reações e formulário.
 7. **Busca e persistência:** implementar em `lib/` as chamadas à API REST do GitHub, cálculo das métricas e acesso server-side ao Supabase; nunca expor os segredos ao navegador.
 8. **Cache:** aplicar `'use cache'`, `cacheLife` e `cacheTag` às consultas do GitHub e do Ranking, documentando a duração escolhida.
@@ -46,7 +46,7 @@ Preencher ao concluir cada etapa, com poucas linhas explicando o recurso e por q
 | 2. Layouts | O layout raiz compartilha fontes e metadata; o layout aninhado de `/[usuario]/[tela]` permanece montado durante a troca do segmento dinâmico. Por isso, o player pode manter progresso sem remontar em cada história. |
 | 3. Navegação | `Link` permite que o App Router navegue entre telas; `useRouter` atende interações sem link visível, como o temporizador e as setas do teclado. O temporizador fica em um Client Component dentro do layout persistente. |
 | 4. Loading e streaming | `loading.tsx` define uma interface provisória para o segmento dinâmico de histórias. O Ranking mantém dois limites `Suspense` separados para que as seções possam carregar de forma independente quando receberem dados do servidor. |
-| 5. Erros e estados vazios | Pendente |
+| 5. Erros e estados vazios | `notFound()` envia segmentos de história desconhecidos para a página própria do usuário. `error.tsx` é um Client Component porque o botão chama `reset()` para repetir a renderização; a busca GitHub ainda será ligada na etapa 7. |
 | 6. Server Components | Pendente |
 | 7. Busca e persistência | Pendente |
 | 8. Cache | Pendente |

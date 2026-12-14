@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 const telas = [
   ["numeros", "Números do ano"],
@@ -12,7 +13,9 @@ export default async function StoryPage({
   params,
 }: PageProps<"/[usuario]/[tela]">) {
   const { usuario, tela } = await params;
-  const titulo = telas.find(([slug]) => slug === tela)?.[1] ?? tela;
+  const titulo = telas.find(([slug]) => slug === tela)?.[1];
+
+  if (!titulo) notFound();
 
   return (
     <main className="mx-auto flex min-h-[75vh] w-full max-w-3xl flex-col justify-center px-6 py-16">
