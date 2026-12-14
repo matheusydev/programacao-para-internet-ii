@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 
 type GithubProfile = {
   login: string;
@@ -68,6 +69,10 @@ async function fetchRecentEvents(username: string): Promise<GithubEvent[]> {
 }
 
 export async function fetchGithubSource(username: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`github-${username.toLowerCase()}`);
+
   const profile = await githubGet<GithubProfile>(`/users/${encodeURIComponent(username)}`);
   const [repositories, events] = await Promise.all([
     fetchRepositories(profile.login),

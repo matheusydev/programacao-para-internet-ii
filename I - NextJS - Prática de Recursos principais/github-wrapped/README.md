@@ -17,6 +17,7 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | Streaming no Ranking | `app/(site)/ranking/page.tsx`, `sections.tsx` | Dois limites `<Suspense>` independentes para as seções do ranking |
 | GitHub e métricas | `lib/github.ts`, `lib/metrics.ts` | Perfil, repositórios, linguagens, estrelas e ritmo recente |
 | Acesso ao Supabase | `lib/supabase.ts`, `lib/wrapped.ts` | Cliente server-side, persistência, ranking, visualizações e reações |
+| Cache | `lib/github.ts`, `lib/wrapped.ts` | GitHub por usuário com duração de horas; Wrapped por usuário/ano com duração de horas; Ranking por cinco minutos |
 | `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
 | `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Rota interceptada no slot `@modal` |
 
@@ -27,6 +28,8 @@ O layout das histórias é compartilhado entre os cinco segmentos dinâmicos, en
 O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ voltam ou avançam uma tela; o tempo pode ser ajustado em `app/(site)/[usuario]/[tela]/story-progress.tsx`.
 
 As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `reset()`.
+
+As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wrappeds usam `wrapped-{usuario}`; o Ranking usa `wrapped-ranking` com `cacheLife("minutes")`. As Server Actions invalidam essas tags ao salvar dados.
 
 ## Configurar e executar localmente
 

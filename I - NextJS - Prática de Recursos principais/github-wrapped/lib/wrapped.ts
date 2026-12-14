@@ -1,10 +1,15 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { getSupabaseAdmin } from "./supabase";
 import type { ReactionCounts, ReactionKind, RankingRow, WrappedMetrics, WrappedRow } from "./types";
 
 const reactionKinds: ReactionKind[] = ["fogo", "palmas", "uau"];
 
 export async function getWrapped(username: string, year: number): Promise<WrappedRow | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`wrapped-${username.toLowerCase()}`);
+
   const { data, error } = await getSupabaseAdmin()
     .from("wrapped")
     .select("id, username, year, data, views, created_at, updated_at")
@@ -56,6 +61,10 @@ export async function recordView(wrappedId: string) {
 }
 
 export async function getRanking(): Promise<{ mostViewed: RankingRow[]; mostReacted: RankingRow[] }> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("wrapped-ranking");
+
   const { data, error } = await getSupabaseAdmin()
     .from("wrapped")
     .select("id, username, year, data, views, reactions(count)")
