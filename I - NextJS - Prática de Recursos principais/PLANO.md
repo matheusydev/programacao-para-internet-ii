@@ -12,7 +12,7 @@ Cada etapa deve ser implementada, executada e revisada antes de avançar. Ao fin
 2. **Layouts (código concluído; validar após instalar dependências):** criar o layout raiz com metadata e `next/font`; estruturar o layout do player para manter a barra de progresso entre telas.
 3. **Navegação (código concluído; validar após instalar dependências):** ligar telas e páginas com `Link`; usar `useRouter` no player para avanço automático e navegação pelas setas.
 4. **Loading e streaming (código concluído; validar após instalar dependências):** adicionar `loading.tsx` às telas da retrospectiva e dois limites `Suspense` independentes na Home ou no Ranking.
-5. **Erros e estados vazios (código parcial; usuário inexistente será ligado na etapa 7):** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
+5. **Erros e estados vazios (código concluído; validar após instalar dependências):** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
 6. **Server Components (estrutura concluída; revisar conforme novas interações forem adicionadas):** manter páginas e consultas como Server Components; restringir componentes Client às interações do player, reações e formulário.
 7. **Busca e persistência (código concluído):** implementar em `lib/` as chamadas à API REST do GitHub, cálculo das métricas e acesso server-side ao Supabase; nunca expor os segredos ao navegador.
 8. **Cache (código concluído):** aplicar `'use cache'`, `cacheLife` e `cacheTag` às consultas do GitHub e do Ranking, documentando a duração escolhida.
