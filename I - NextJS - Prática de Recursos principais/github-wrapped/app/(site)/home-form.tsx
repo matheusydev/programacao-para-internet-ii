@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { gerarWrapped, initialActionState } from "@/lib/actions";
+import { gerarWrapped } from "@/lib/actions";
+import { initialActionState } from "@/lib/action-types";
 
 export function HomeForm() {
   const [state, formAction, pending] = useActionState(gerarWrapped, initialActionState);
