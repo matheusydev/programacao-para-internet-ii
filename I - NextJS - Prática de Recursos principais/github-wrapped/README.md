@@ -10,10 +10,13 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | `/ranking` | `app/(site)/ranking/page.tsx` | Rota estática |
 | `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com segmento dinâmico |
 | `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/page.tsx` | Tela dinâmica da retrospectiva |
+| Layout de `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/layout.tsx` | Player compartilhado e barra de progresso persistente |
 | `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
 | `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Rota interceptada no slot `@modal` |
 
 O grupo `(site)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa abre a versão modal.
+
+O layout das histórias é compartilhado entre os cinco segmentos dinâmicos, então a barra permanece montada quando a tela muda.
 
 ## Executar localmente
 
