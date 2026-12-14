@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeForm } from "./home-form";
 
 export default function HomePage() {
   return (
@@ -11,9 +12,10 @@ export default function HomePage() {
           Um ano de código, em histórias.
         </h1>
         <p className="max-w-xl text-lg text-zinc-600">
-          Explore uma retrospectiva de exemplo enquanto a geração de Wrappeds é construída nas próximas etapas.
+          Digite seu usuário e transforme sua atividade pública em uma retrospectiva para compartilhar.
         </p>
       </div>
+      <HomeForm />
       <nav aria-label="Navegação principal" className="flex flex-wrap gap-4">
         <Link className="rounded-full bg-violet-700 px-6 py-3 font-semibold text-white hover:bg-violet-800" href="/octocat">
           Ver exemplo

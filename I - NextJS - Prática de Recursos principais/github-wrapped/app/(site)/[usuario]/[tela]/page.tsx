@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { getWrapped } from "@/lib/wrapped";
+import { getReactionCounts, getWrapped } from "@/lib/wrapped";
+import { ReactionForm } from "./reaction-form";
 
 const telas = [
   ["numeros", "Números do ano"],
@@ -23,6 +24,7 @@ export default async function StoryPage({
   const wrapped = await getWrapped(usuario, year);
   if (!wrapped) notFound();
   const metrics = wrapped.data;
+  const reactionCounts = tela === "resumo" ? await getReactionCounts(wrapped.id) : null;
 
   let storyContent: ReactNode;
   if (tela === "numeros") {
@@ -76,6 +78,7 @@ export default async function StoryPage({
         <p className="mt-3 text-zinc-700">{metrics.totals.publicRepositories} repositórios públicos, {metrics.totals.followers} seguidores e {metrics.totals.stars} estrelas.</p>
         <p className="mt-2 text-zinc-700">Linguagem mais usada: {metrics.languages[0]?.name ?? "sem dados"}.</p>
         <Link className="mt-6 inline-block rounded-full bg-violet-700 px-5 py-3 font-semibold text-white hover:bg-violet-800" href={`/${encodeURIComponent(usuario)}/compartilhar`}>Compartilhar resumo</Link>
+        {reactionCounts && <ReactionForm username={metrics.username} counts={reactionCounts} />}
       </article>
     );
   }
