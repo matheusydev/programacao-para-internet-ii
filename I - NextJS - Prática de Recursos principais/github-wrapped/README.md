@@ -24,6 +24,8 @@ O layout das histórias é compartilhado entre os cinco segmentos dinâmicos, en
 
 O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ voltam ou avançam uma tela; o tempo pode ser ajustado em `app/(site)/[usuario]/[tela]/story-progress.tsx`.
 
+As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `reset()`.
+
 ## Executar localmente
 
 ```bash
