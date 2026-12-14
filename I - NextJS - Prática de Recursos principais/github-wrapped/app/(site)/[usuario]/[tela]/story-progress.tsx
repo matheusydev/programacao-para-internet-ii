@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const STORY_DURATION_MS = 6000;
@@ -16,6 +16,16 @@ export function StoryProgress({ activeIndex, total, username, slugs }: StoryProg
   const router = useRouter();
   const [progressState, setProgressState] = useState({ activeIndex, value: 0 });
   const progress = progressState.activeIndex === activeIndex ? progressState.value : 0;
+  const viewedUser = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (viewedUser.current === username) return;
+    viewedUser.current = username;
+    void fetch(`/api/wrapped/${encodeURIComponent(username)}/view`, {
+      method: "POST",
+      keepalive: true,
+    }).catch(() => undefined);
+  }, [username]);
 
   useEffect(() => {
     if (activeIndex < 0 || activeIndex >= total) return;

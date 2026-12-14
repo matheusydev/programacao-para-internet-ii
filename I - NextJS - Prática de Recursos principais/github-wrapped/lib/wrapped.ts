@@ -60,7 +60,22 @@ export async function recordView(wrappedId: string) {
   if (error) throw new Error(`Supabase view counter failed: ${error.message}`);
 }
 
-export async function getRanking(): Promise<{ mostViewed: RankingRow[]; mostReacted: RankingRow[] }> {
+export async function getMostViewed(): Promise<RankingRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("wrapped-ranking");
+
+  const { data, error } = await getSupabaseAdmin()
+    .from("wrapped")
+    .select("id, username, year, data, views")
+    .order("views", { ascending: false })
+    .limit(10);
+
+  if (error) throw new Error(`Supabase ranking lookup failed: ${error.message}`);
+  return (data ?? []).map((row) => ({ ...row, reactions: 0 }) as RankingRow);
+}
+
+export async function getMostReacted(): Promise<RankingRow[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("wrapped-ranking");
@@ -69,7 +84,7 @@ export async function getRanking(): Promise<{ mostViewed: RankingRow[]; mostReac
     .from("wrapped")
     .select("id, username, year, data, views, reactions(count)")
     .order("views", { ascending: false })
-    .limit(100);
+    .limit(1000);
 
   if (error) throw new Error(`Supabase ranking lookup failed: ${error.message}`);
 
@@ -77,8 +92,5 @@ export async function getRanking(): Promise<{ mostViewed: RankingRow[]; mostReac
     const reactions = Array.isArray(row.reactions) ? Number(row.reactions[0]?.count ?? 0) : 0;
     return { ...row, reactions } as RankingRow;
   });
-  return {
-    mostViewed: rows.slice(0, 10),
-    mostReacted: [...rows].sort((a, b) => b.reactions - a.reactions || b.views - a.views).slice(0, 10),
-  };
+  return [...rows].sort((a, b) => b.reactions - a.reactions || b.views - a.views).slice(0, 10);
 }

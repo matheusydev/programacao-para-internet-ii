@@ -14,10 +14,10 @@ Cada etapa deve ser implementada, executada e revisada antes de avançar. Ao fin
 4. **Loading e streaming (código concluído; validar após instalar dependências):** adicionar `loading.tsx` às telas da retrospectiva e dois limites `Suspense` independentes na Home ou no Ranking.
 5. **Erros e estados vazios (código parcial; usuário inexistente será ligado na etapa 7):** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
 6. **Server Components (estrutura concluída; revisar conforme novas interações forem adicionadas):** manter páginas e consultas como Server Components; restringir componentes Client às interações do player, reações e formulário.
-7. **Busca e persistência (base concluída; integração com ações nas etapas 9 e 10):** implementar em `lib/` as chamadas à API REST do GitHub, cálculo das métricas e acesso server-side ao Supabase; nunca expor os segredos ao navegador.
-8. **Cache (código concluído; invalidar nas ações da etapa 9):** aplicar `'use cache'`, `cacheLife` e `cacheTag` às consultas do GitHub e do Ranking, documentando a duração escolhida.
+7. **Busca e persistência (código concluído):** implementar em `lib/` as chamadas à API REST do GitHub, cálculo das métricas e acesso server-side ao Supabase; nunca expor os segredos ao navegador.
+8. **Cache (código concluído):** aplicar `'use cache'`, `cacheLife` e `cacheTag` às consultas do GitHub e do Ranking, documentando a duração escolhida.
 9. **Server Actions (código concluído; validar após instalar dependências):** criar `gerarWrapped` para validar, buscar, persistir e redirecionar; criar `reagir` com `useActionState` e estado pendente; chamar `updateTag` após salvar ou alterar dados.
-10. **API Routes:** criar `GET /api/wrapped/[usuario]` para devolver o Wrapped salvo ou 404 e `POST /api/wrapped/[usuario]/view` para registrar uma visualização.
+10. **API Routes (código concluído; validar após instalar dependências):** criar `GET /api/wrapped/[usuario]` para devolver o Wrapped salvo ou 404 e `POST /api/wrapped/[usuario]/view` para registrar uma visualização.
 
 ## Funcionalidades e sequência de entrega
 
@@ -45,10 +45,10 @@ Preencher ao concluir cada etapa, com poucas linhas explicando o recurso e por q
 | 1. Roteamento | O App Router converte pastas e arquivos em URLs. Route groups organizam páginas sem aparecer na URL; segmentos entre colchetes recebem parâmetros; `@modal` cria um slot paralelo e `(.)` intercepta o link de compartilhamento durante a navegação. |
 | 2. Layouts | O layout raiz compartilha fontes e metadata; o layout aninhado de `/[usuario]/[tela]` permanece montado durante a troca do segmento dinâmico. Por isso, o player pode manter progresso sem remontar em cada história. |
 | 3. Navegação | `Link` permite que o App Router navegue entre telas; `useRouter` atende interações sem link visível, como o temporizador e as setas do teclado. O temporizador fica em um Client Component dentro do layout persistente. |
-| 4. Loading e streaming | `loading.tsx` define uma interface provisória para o segmento dinâmico de histórias. O Ranking mantém dois limites `Suspense` separados para que as seções possam carregar de forma independente quando receberem dados do servidor. |
-| 5. Erros e estados vazios | `notFound()` envia segmentos de história desconhecidos para a página própria do usuário. `error.tsx` é um Client Component porque o botão chama `reset()` para repetir a renderização; a busca GitHub ainda será ligada na etapa 7. |
+| 4. Loading e streaming | `loading.tsx` define uma interface provisória para o segmento dinâmico de histórias. Os dois limites `Suspense` no Ranking separam consultas server-side independentes e deixam cada lista aparecer assim que seus dados chegam. |
+| 5. Erros e estados vazios | `notFound()` envia telas sem Wrapped para a página 404 do usuário. `error.tsx` é Client Component porque o botão chama `reset()` para repetir a renderização; o erro de 404 do GitHub é apresentado no formulário antes de criar o registro. |
 | 6. Server Components | Páginas e layouts ficam no servidor por padrão. O player e a tela de erro são Client Components porque usam navegação/interações do navegador e a API de reset do limite de erro; as páginas não recebem `use client`. |
 | 7. Busca e persistência | `lib/github.ts` consulta perfil, todos os repositórios públicos e até 300 eventos recentes; `lib/metrics.ts` calcula os destaques. `lib/supabase.ts` cria um cliente privilegiado somente no servidor e `lib/wrapped.ts` lê/grava os dados. O script do banco está em `supabase/schema.sql`. |
 | 8. Cache | A consulta do GitHub é agrupada em uma função cacheável com validade de horas e tag por usuário. O Wrapped segue a mesma validade e tag; o Ranking tem validade de minutos. `updateTag` será chamado nas Server Actions após as gravações. |
 | 9. Server Actions | `gerarWrapped` valida o usuário, consulta GitHub, salva e redireciona. `reagir` valida e persiste uma das três reações; `useActionState` apresenta mensagens e estado pendente. Atualizar também invalida o cache GitHub antes de consultar novamente. |
-| 10. API Routes | Pendente |
+| 10. API Routes | Route Handlers recebem `params` assíncronos no Next.js 16. O GET devolve os dados persistidos e as reações; o POST atualiza o contador via RPC SQL e invalida o ranking. |
