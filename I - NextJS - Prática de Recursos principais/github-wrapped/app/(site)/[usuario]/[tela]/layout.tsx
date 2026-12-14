@@ -6,12 +6,17 @@ export default async function StoryLayout({
   children,
   params,
 }: LayoutProps<"/[usuario]/[tela]">) {
-  const { tela } = await params;
+  const { tela, usuario } = await params;
   const activeIndex = storySlugs.indexOf(tela);
 
   return (
     <>
-      <StoryProgress activeIndex={activeIndex} total={storySlugs.length} />
+      <StoryProgress
+        activeIndex={activeIndex}
+        total={storySlugs.length}
+        username={usuario}
+        slugs={storySlugs}
+      />
       {children}
     </>
   );
