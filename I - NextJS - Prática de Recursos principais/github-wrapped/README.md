@@ -18,6 +18,8 @@ O grupo `(site)` e o slot `@modal` organizam o código sem acrescentar segmentos
 
 O layout das histórias é compartilhado entre os cinco segmentos dinâmicos, então a barra permanece montada quando a tela muda.
 
+O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ voltam ou avançam uma tela; o tempo pode ser ajustado em `app/(site)/[usuario]/[tela]/story-progress.tsx`.
+
 ## Executar localmente
 
 ```bash

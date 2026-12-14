@@ -10,7 +10,7 @@ Cada etapa deve ser implementada, executada e revisada antes de avançar. Ao fin
 
 1. **Roteamento (código concluído; validar após instalar dependências):** iniciar o app Next.js 16 e organizar as rotas `/`, `/ranking`, `/[usuario]` e `/[usuario]/[tela]` sob um route group; adicionar a rota de compartilhamento completa e a intercepting route para abrir o compartilhamento em modal.
 2. **Layouts (código concluído; validar após instalar dependências):** criar o layout raiz com metadata e `next/font`; estruturar o layout do player para manter a barra de progresso entre telas.
-3. **Navegação:** ligar telas e páginas com `Link`; usar `useRouter` no player para avanço automático e navegação pelas setas.
+3. **Navegação (código concluído; validar após instalar dependências):** ligar telas e páginas com `Link`; usar `useRouter` no player para avanço automático e navegação pelas setas.
 4. **Loading e streaming:** adicionar `loading.tsx` às telas da retrospectiva e dois limites `Suspense` independentes na Home ou no Ranking.
 5. **Erros e estados vazios:** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
 6. **Server Components:** manter páginas e consultas como Server Components; restringir componentes Client às interações do player, reações e formulário.
@@ -44,7 +44,7 @@ Preencher ao concluir cada etapa, com poucas linhas explicando o recurso e por q
 | --- | --- |
 | 1. Roteamento | O App Router converte pastas e arquivos em URLs. Route groups organizam páginas sem aparecer na URL; segmentos entre colchetes recebem parâmetros; `@modal` cria um slot paralelo e `(.)` intercepta o link de compartilhamento durante a navegação. |
 | 2. Layouts | O layout raiz compartilha fontes e metadata; o layout aninhado de `/[usuario]/[tela]` permanece montado durante a troca do segmento dinâmico. Por isso, o player pode manter progresso sem remontar em cada história. |
-| 3. Navegação | Pendente |
+| 3. Navegação | `Link` permite que o App Router navegue entre telas; `useRouter` atende interações sem link visível, como o temporizador e as setas do teclado. O temporizador fica em um Client Component dentro do layout persistente. |
 | 4. Loading e streaming | Pendente |
 | 5. Erros e estados vazios | Pendente |
 | 6. Server Components | Pendente |
