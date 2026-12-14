@@ -11,6 +11,8 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com segmento dinâmico |
 | `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/page.tsx` | Tela dinâmica da retrospectiva |
 | Layout de `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/layout.tsx` | Player compartilhado e barra de progresso persistente |
+| Carregamento das histórias | `app/(site)/[usuario]/[tela]/loading.tsx` | Skeleton exibido durante a carga da tela |
+| Streaming no Ranking | `app/(site)/ranking/page.tsx`, `sections.tsx` | Dois limites `<Suspense>` independentes para as seções do ranking |
 | `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
 | `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Rota interceptada no slot `@modal` |
 
