@@ -8,13 +8,15 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | --- | --- | --- |
 | `/` | `app/(site)/page.tsx` | Página inicial |
 | `/ranking` | `app/(site)/ranking/page.tsx` | Rota estática |
-| `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com segmento dinâmico |
-| `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/page.tsx` | Tela dinâmica da retrospectiva |
+| `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com dados persistidos |
+| `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/page.tsx` | Cinco histórias com métricas do Wrapped salvo |
 | Layout de `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/layout.tsx` | Player compartilhado e barra de progresso persistente |
 | Carregamento das histórias | `app/(site)/[usuario]/[tela]/loading.tsx` | Skeleton exibido durante a carga da tela |
 | Erro nas histórias | `app/(site)/[usuario]/[tela]/error.tsx` | Limite de erro com ação “Tentar de novo” |
 | Rotas inexistentes | `app/(site)/[usuario]/not-found.tsx` e `app/(site)/[usuario]/[tela]/page.tsx` | Página própria e `notFound()` para tela inválida |
 | Streaming no Ranking | `app/(site)/ranking/page.tsx`, `sections.tsx` | Dois limites `<Suspense>` independentes para as seções do ranking |
+| GitHub e métricas | `lib/github.ts`, `lib/metrics.ts` | Perfil, repositórios, linguagens, estrelas e ritmo recente |
+| Acesso ao Supabase | `lib/supabase.ts`, `lib/wrapped.ts` | Cliente server-side, persistência, ranking, visualizações e reações |
 | `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
 | `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Rota interceptada no slot `@modal` |
 
@@ -26,11 +28,17 @@ O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ 
 
 As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `reset()`.
 
-## Executar localmente
+## Configurar e executar localmente
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000). Nesta primeira etapa, as páginas dinâmicas são esqueletos visuais; integração com GitHub e persistência serão feitas nas próximas etapas.
+Antes de iniciar o app:
+
+1. Copie `.env.example` para `.env.local` e informe `SUPABASE_URL` e `SUPABASE_SECRET_KEY`. O token `GITHUB_TOKEN` é opcional e aumenta o limite de chamadas à API.
+2. Execute [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor do projeto Supabase.
+3. Rode `npm run dev` e abra [http://localhost:3000](http://localhost:3000).
+
+O token do GitHub e a chave secreta do Supabase são lidos apenas em módulos server-side. Nunca use o prefixo `NEXT_PUBLIC_` nessas variáveis.
