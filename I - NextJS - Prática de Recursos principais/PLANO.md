@@ -15,7 +15,7 @@ Cada etapa deve ser implementada, executada e revisada antes de avançar. Ao fin
 5. **Erros e estados vazios (código parcial; usuário inexistente será ligado na etapa 7):** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
 6. **Server Components (estrutura concluída; revisar conforme novas interações forem adicionadas):** manter páginas e consultas como Server Components; restringir componentes Client às interações do player, reações e formulário.
 7. **Busca e persistência (base concluída; integração com ações nas etapas 9 e 10):** implementar em `lib/` as chamadas à API REST do GitHub, cálculo das métricas e acesso server-side ao Supabase; nunca expor os segredos ao navegador.
-8. **Cache:** aplicar `'use cache'`, `cacheLife` e `cacheTag` às consultas do GitHub e do Ranking, documentando a duração escolhida.
+8. **Cache (código concluído; invalidar nas ações da etapa 9):** aplicar `'use cache'`, `cacheLife` e `cacheTag` às consultas do GitHub e do Ranking, documentando a duração escolhida.
 9. **Server Actions:** criar `gerarWrapped` para validar, buscar, persistir e redirecionar; criar `reagir` com `useActionState` e estado pendente; chamar `updateTag` após salvar ou alterar dados.
 10. **API Routes:** criar `GET /api/wrapped/[usuario]` para devolver o Wrapped salvo ou 404 e `POST /api/wrapped/[usuario]/view` para registrar uma visualização.
 
@@ -49,6 +49,6 @@ Preencher ao concluir cada etapa, com poucas linhas explicando o recurso e por q
 | 5. Erros e estados vazios | `notFound()` envia segmentos de história desconhecidos para a página própria do usuário. `error.tsx` é um Client Component porque o botão chama `reset()` para repetir a renderização; a busca GitHub ainda será ligada na etapa 7. |
 | 6. Server Components | Páginas e layouts ficam no servidor por padrão. O player e a tela de erro são Client Components porque usam navegação/interações do navegador e a API de reset do limite de erro; as páginas não recebem `use client`. |
 | 7. Busca e persistência | `lib/github.ts` consulta perfil, todos os repositórios públicos e até 300 eventos recentes; `lib/metrics.ts` calcula os destaques. `lib/supabase.ts` cria um cliente privilegiado somente no servidor e `lib/wrapped.ts` lê/grava os dados. O script do banco está em `supabase/schema.sql`. |
-| 8. Cache | Pendente |
+| 8. Cache | A consulta do GitHub é agrupada em uma função cacheável com validade de horas e tag por usuário. O Wrapped segue a mesma validade e tag; o Ranking tem validade de minutos. `updateTag` será chamado nas Server Actions após as gravações. |
 | 9. Server Actions | Pendente |
 | 10. API Routes | Pendente |
