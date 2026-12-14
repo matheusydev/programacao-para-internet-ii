@@ -1,0 +1,25 @@
+# GitHub Wrapped
+
+Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usuários do GitHub. O desenvolvimento segue as etapas de aprendizagem descritas em [PLANO.md](../PLANO.md).
+
+## Rotas desta etapa
+
+| URL | Arquivo | Recurso demonstrado |
+| --- | --- | --- |
+| `/` | `app/(site)/page.tsx` | Página inicial |
+| `/ranking` | `app/(site)/ranking/page.tsx` | Rota estática |
+| `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com segmento dinâmico |
+| `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/page.tsx` | Tela dinâmica da retrospectiva |
+| `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
+| `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Rota interceptada no slot `@modal` |
+
+O grupo `(site)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa abre a versão modal.
+
+## Executar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+Abra [http://localhost:3000](http://localhost:3000). Nesta primeira etapa, as páginas dinâmicas são esqueletos visuais; integração com GitHub e persistência serão feitas nas próximas etapas.

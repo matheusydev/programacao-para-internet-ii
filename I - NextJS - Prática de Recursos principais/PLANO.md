@@ -1,0 +1,54 @@
+# Plano — GitHub Wrapped
+
+## Objetivo
+
+Construir um app de retrospectiva da atividade pública de um usuário do GitHub com Next.js 16 (App Router), TypeScript e Supabase. As métricas serão calculadas no servidor, salvas por usuário e ano e exibidas em uma experiência de cinco telas com navegação em formato de stories.
+
+## Etapas de implementação
+
+Cada etapa deve ser implementada, executada e revisada antes de avançar. Ao final de cada uma, registrar aqui o que foi aprendido e criar um commit próprio.
+
+1. **Roteamento (código concluído; validar após instalar dependências):** iniciar o app Next.js 16 e organizar as rotas `/`, `/ranking`, `/[usuario]` e `/[usuario]/[tela]` sob um route group; adicionar a rota de compartilhamento completa e a intercepting route para abrir o compartilhamento em modal.
+2. **Layouts:** criar o layout raiz com metadata e `next/font`; estruturar o layout do player para manter a barra de progresso entre telas.
+3. **Navegação:** ligar telas e páginas com `Link`; usar `useRouter` no player para avanço automático e navegação pelas setas.
+4. **Loading e streaming:** adicionar `loading.tsx` às telas da retrospectiva e dois limites `Suspense` independentes na Home ou no Ranking.
+5. **Erros e estados vazios:** criar `not-found.tsx` e usar `notFound()` para usuário inexistente; adicionar `error.tsx` com ação “Tentar de novo” para falhas da API.
+6. **Server Components:** manter páginas e consultas como Server Components; restringir componentes Client às interações do player, reações e formulário.
+7. **Busca e persistência:** implementar em `lib/` as chamadas à API REST do GitHub, cálculo das métricas e acesso server-side ao Supabase; nunca expor os segredos ao navegador.
+8. **Cache:** aplicar `'use cache'`, `cacheLife` e `cacheTag` às consultas do GitHub e do Ranking, documentando a duração escolhida.
+9. **Server Actions:** criar `gerarWrapped` para validar, buscar, persistir e redirecionar; criar `reagir` com `useActionState` e estado pendente; chamar `updateTag` após salvar ou alterar dados.
+10. **API Routes:** criar `GET /api/wrapped/[usuario]` para devolver o Wrapped salvo ou 404 e `POST /api/wrapped/[usuario]/view` para registrar uma visualização.
+
+## Funcionalidades e sequência de entrega
+
+- Home com formulário de geração e lista dos Wrappeds mais vistos.
+- Capa do Wrapped com avatar, nome, ano e início da retrospectiva.
+- Cinco telas: números do ano, linguagens, repositório destaque, ritmo recente e resumo compartilhável.
+- Player com progresso, avanço automático, clique e setas; reações persistidas e botão para atualizar os dados.
+- Ranking por visualizações e reações.
+- Script `supabase/schema.sql`, README com configuração e mapa dos 10 requisitos, e preparação para publicação na Vercel.
+
+## Decisões iniciais
+
+- Usar Supabase/Postgres conforme o modelo do enunciado; acesso somente pelo servidor com `SUPABASE_SECRET_KEY`.
+- Obter o ano atual no momento da geração; a Activity API representa apenas os últimos 30 dias e essa limitação será informada na tela Ritmo.
+- Guardar métricas em JSON por usuário e ano e reações em uma tabela separada.
+- Manter tokens em `.env.local` e nas variáveis de ambiente do deploy; fornecer `.env.example` sem valores secretos.
+- Evitar alterações nas outras atividades existentes na raiz do repositório.
+
+## Aprendizados por etapa
+
+Preencher ao concluir cada etapa, com poucas linhas explicando o recurso e por que ele foi usado no app.
+
+| Etapa | Aprendizado |
+| --- | --- |
+| 1. Roteamento | O App Router converte pastas e arquivos em URLs. Route groups organizam páginas sem aparecer na URL; segmentos entre colchetes recebem parâmetros; `@modal` cria um slot paralelo e `(.)` intercepta o link de compartilhamento durante a navegação. |
+| 2. Layouts | Pendente |
+| 3. Navegação | Pendente |
+| 4. Loading e streaming | Pendente |
+| 5. Erros e estados vazios | Pendente |
+| 6. Server Components | Pendente |
+| 7. Busca e persistência | Pendente |
+| 8. Cache | Pendente |
+| 9. Server Actions | Pendente |
+| 10. API Routes | Pendente |
