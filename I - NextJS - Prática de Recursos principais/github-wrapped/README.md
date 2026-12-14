@@ -2,7 +2,7 @@
 
 Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usuários do GitHub. O desenvolvimento segue as etapas de aprendizagem descritas em [PLANO.md](../PLANO.md).
 
-## Rotas desta etapa
+## Rotas e arquivos principais
 
 | URL | Arquivo | Recurso demonstrado |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | Acesso ao Supabase | `lib/supabase.ts`, `lib/wrapped.ts` | Cliente server-side, persistência, ranking, visualizações e reações |
 | Cache | `lib/github.ts`, `lib/wrapped.ts` | GitHub por usuário com duração de horas; Wrapped por usuário/ano com duração de horas; Ranking por cinco minutos |
 | Server Actions | `lib/actions.ts`, `app/(site)/home-form.tsx`, `app/(site)/[usuario]/[tela]/reaction-form.tsx` | Geração validada, reações com `useActionState`, atualização e invalidação de cache |
+| API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` | GET do Wrapped salvo e POST de visualização |
 | `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
 | `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Rota interceptada no slot `@modal` |
 
@@ -32,16 +33,34 @@ As páginas e layouts são Server Components por padrão. `story-progress.tsx` p
 
 As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wrappeds usam `wrapped-{usuario}`; o Ranking usa `wrapped-ranking` com `cacheLife("minutes")`. As Server Actions invalidam essas tags ao salvar dados.
 
+## Requisito → arquivo(s)
+
+| # | Recurso do Next.js | Arquivo(s) |
+| --- | --- | --- |
+| 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx` |
+| 2 | Sistema de Layouts | `app/layout.tsx`, `(site)/layout.tsx`, `[usuario]/[tela]/layout.tsx` |
+| 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/[tela]/story-progress.tsx` |
+| 4 | Loading e Streaming | `[usuario]/[tela]/loading.tsx`, `(site)/page.tsx`, `ranking/page.tsx` |
+| 5 | Tratamento de Erros | `[usuario]/not-found.tsx`, `[usuario]/[tela]/error.tsx`, `[usuario]/[tela]/page.tsx` |
+| 6 | Server Components | Páginas e layouts em `app/(site)`; componentes de interação com `'use client'` no player, formulários e limite de erro |
+| 7 | Busca de Dados | `lib/github.ts`, `lib/metrics.ts`, `lib/supabase.ts`, `lib/wrapped.ts` |
+| 8 | Sistema de Cache | `'use cache'`, `cacheLife` e `cacheTag` em `lib/github.ts` e `lib/wrapped.ts` |
+| 9 | Server Actions | `lib/actions.ts`, `(site)/home-form.tsx`, `[usuario]/refresh-button.tsx`, `[usuario]/[tela]/reaction-form.tsx` |
+| 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` |
+
 ## Configurar e executar localmente
 
-```bash
+No PowerShell, copie o arquivo de ambiente de exemplo:
+
+```powershell
+Copy-Item .env.example .env.local
 npm install
 npm run dev
 ```
 
 Antes de iniciar o app:
 
-1. Copie `.env.example` para `.env.local` e informe `SUPABASE_URL` e `SUPABASE_SECRET_KEY`. O token `GITHUB_TOKEN` é opcional e aumenta o limite de chamadas à API.
+1. Após copiar o exemplo, informe `SUPABASE_URL` e `SUPABASE_SECRET_KEY` em `.env.local`. O token `GITHUB_TOKEN` é opcional e aumenta o limite de chamadas à API.
 2. Execute [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor do projeto Supabase.
 3. Rode `npm run dev` e abra [http://localhost:3000](http://localhost:3000).
 

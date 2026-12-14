@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { getRanking } from "@/lib/wrapped";
+import { getMostReacted, getMostViewed } from "@/lib/wrapped";
 
 export async function MostViewedSection() {
-  const { mostViewed } = await getRanking();
+  const mostViewed = await getMostViewed();
   return (
     <section className="min-h-40 rounded-3xl border border-zinc-200 bg-white p-6">
       <h2 className="text-xl font-semibold">Mais vistos</h2>
@@ -21,7 +21,7 @@ export async function MostViewedSection() {
 }
 
 export async function MostReactedSection() {
-  const { mostReacted } = await getRanking();
+  const mostReacted = await getMostReacted();
   return (
     <section className="min-h-40 rounded-3xl border border-zinc-200 bg-white p-6">
       <h2 className="text-xl font-semibold">Mais reagidos</h2>

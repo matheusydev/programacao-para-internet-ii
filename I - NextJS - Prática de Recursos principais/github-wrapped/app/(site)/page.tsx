@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { HomeForm } from "./home-form";
+import { MostViewedSection } from "./ranking/sections";
 
 export default function HomePage() {
   return (
@@ -16,6 +18,11 @@ export default function HomePage() {
         </p>
       </div>
       <HomeForm />
+      <section className="w-full max-w-xl" aria-label="Wrappeds mais vistos">
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-zinc-100" aria-busy="true" />}>
+          <MostViewedSection />
+        </Suspense>
+      </section>
       <nav aria-label="Navegação principal" className="flex flex-wrap gap-4">
         <Link className="rounded-full bg-violet-700 px-6 py-3 font-semibold text-white hover:bg-violet-800" href="/octocat">
           Ver exemplo
