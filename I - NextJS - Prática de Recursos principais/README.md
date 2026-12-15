@@ -1,6 +1,6 @@
 # GitHub Wrapped
 
-Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usuários do GitHub. O desenvolvimento segue as etapas de aprendizagem descritas em [PLANO.md](../PLANO.md).
+Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usuários do GitHub. O desenvolvimento segue as etapas de aprendizagem descritas em [PLANO.md](PLANO.md).
 
 ## Rotas e arquivos principais
 
