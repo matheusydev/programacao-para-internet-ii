@@ -48,7 +48,17 @@ before(async () => {
 after(() => server.close());
 
 function quandoAuthExistir(name: string, fn: () => Promise<void>) {
-  test(name, { skip: !authPronta ? "trilha AUTH ainda não implementada" : false }, fn);
+  test(name, async (context) => {
+    // O hook `before` só executa depois que os testes são declarados.
+    // Avaliar `authPronta` nas opções de `test()` fazia todos dormirem
+    // para sempre, mesmo quando /api/auth/login já existia.
+    if (!authPronta) {
+      context.skip("trilha AUTH ainda não implementada");
+      return;
+    }
+
+    await fn();
+  });
 }
 
 async function login(credentials: { email: string; password: string }): Promise<string> {
