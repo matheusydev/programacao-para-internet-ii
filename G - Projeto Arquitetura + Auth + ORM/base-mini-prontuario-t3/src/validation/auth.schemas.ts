@@ -1,6 +1,6 @@
 /**
  * ------------------------------------------------------------
- * TODO AUTH-4 — Schemas de registro e login
+ * AUTH-4 — Schemas de registro e login
  * ------------------------------------------------------------
  * Crie e exporte:
  *   registerSchema: { name, email (z.email()), password (min 8),
@@ -14,4 +14,19 @@
  * ------------------------------------------------------------ */
 import { z } from "zod";
 
-// (escreva os schemas aqui)
+const emailSchema = z.email().trim().toLowerCase();
+
+export const registerSchema = z.object({
+    name: z.string().trim().min(1, "Informe o nome."),
+    email: emailSchema,
+    password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres."),
+    role: z.enum(["admin", "profissional", "recepcao"]),
+});
+
+export const loginSchema = z.object({
+    email: emailSchema,
+    password: z.string().min(1, "informe a senha."),
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;

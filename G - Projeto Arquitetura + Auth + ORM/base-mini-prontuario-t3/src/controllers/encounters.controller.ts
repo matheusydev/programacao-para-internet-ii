@@ -13,8 +13,12 @@ export async function listByPatient(request: Request, response: Response) {
 }
 
 export async function create(request: Request, response: Response) {
+  if (!request.user) {
+    throw new Error("requireAuth não preencheu request.user.");
+  }
   const created = await encountersService.createEncounter(
     Number(request.params.id),
+    request.user.id,
     request.body,
   );
   response.status(201).json(created);

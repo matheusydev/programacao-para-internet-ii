@@ -6,13 +6,12 @@
  * apenas a INTERFACE EncountersRepository (import type) — quem
  * escolhe a implementação é a montagem em src/app.ts.
  *
- * TODO AUTH-8 — (parte NÃO guiada) quando `professional_id`
- * existir em encounters, `createEncounter` passa a registrar
- * QUEM registrou — e nasce aqui a regra de domínio da matriz
- * de permissões que middleware nenhum resolve sozinho.
+ * AUTH-8: cada atendimento registra quem o criou. Esse dado interno
+ * permite à trilha de MedicationRequest conferir a autoria antes de
+ * aceitar uma prescrição.
  */
 import { NotFoundError } from "../errors/HttpError";
-import type { EncountersRepository } from "../repositories/encounters.repository";
+import type { Encounter, EncountersRepository } from "../repositories/encounters.repository";
 import { getPatientById } from "./patients.service";
 import type { CreateEncounterInput } from "../validation/encounters.schemas";
 
@@ -33,7 +32,18 @@ function repo(): EncountersRepository {
 
 export async function listEncountersByPatient(patientId: number) {
   await getPatientById(patientId); // 404 se o paciente não existe
-  return repo().findByPatientId(patientId);
+  const encounters = await repo().findByPatientId(patientId);
+  return encounters.map(toPublicEncounter);
+}
+
+function toPublicEncounter(encounter: Encounter) {
+  return {
+    id: encounter.id,
+    patientId: encounter.patientId,
+    startedAt: encounter.startedAt,
+    chiefComplaint: encounter.chiefComplaint,
+    notes: encounter.notes,
+  };
 }
 
 export async function getEncounterById(id: number) {
@@ -44,15 +54,17 @@ export async function getEncounterById(id: number) {
   return encounter;
 }
 
-export async function createEncounter(patientId: number, input: CreateEncounterInput) {
+export async function createEncounter(patientId: number, professionalId: number, input: CreateEncounterInput) {
   await getPatientById(patientId); // 404 se o paciente não existe
 
   // O paciente vem da URL e o resto do corpo: aqui os dois viram um
   // único NewEncounter. A ausência de conduta é normalizada para null.
-  return repo().create({
+  const created = await repo().create({
     patientId,
+    professionalId,
     startedAt: input.startedAt,
     chiefComplaint: input.chiefComplaint,
     notes: input.notes ?? null,
   });
+  return toPublicEncounter(created);
 }
