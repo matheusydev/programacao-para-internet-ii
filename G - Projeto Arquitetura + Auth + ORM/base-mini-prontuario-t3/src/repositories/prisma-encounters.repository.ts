@@ -12,6 +12,7 @@ function toEncounter(record: EncounterRecord): Encounter {
   return {
     id: record.id,
     patientId: record.patientId,
+    professionalId: record.professionalId,
     startedAt: record.startedAt,
     chiefComplaint: record.chiefComplaint,
     notes: record.notes,
@@ -43,6 +44,7 @@ export class PrismaEncountersRepository implements EncountersRepository {
     const record = await prisma.encounter.create({
       data: {
         patientId: data.patientId,
+        professionalId: data.professionalId,
         startedAt: data.startedAt,
         chiefComplaint: data.chiefComplaint,
         notes: data.notes,

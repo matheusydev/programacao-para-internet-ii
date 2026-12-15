@@ -7,6 +7,8 @@
  * sobem numa porta efêmera, sem tocar a porta 3000.
  * ============================================================
  */
+
+import "dotenv/config";
 import express from "express";
 import { patientsRouter } from "./routes/patients.routes";
 import { encountersRouter } from "./routes/encounters.routes";
@@ -19,6 +21,8 @@ import { configureMedicationsRepository } from "./services/medications.service";
 import { PrismaPatientsRepository } from "./repositories/prisma-patients.repository";
 import { PrismaEncountersRepository } from "./repositories/prisma-encounters.repository";
 import { PrismaMedicationsRepository } from "./repositories/prisma-medications.repository";
+import { PrismaUsersRepository } from "./repositories/prisma-users.repository";
+import { configureUsersRepository } from "./services/auth.service";
 
 /* Montagem das dependências (composition root): o ÚNICO lugar que
    escolhe qual adapter cada service usa. ORM-4: a troca de SQLite
@@ -26,6 +30,7 @@ import { PrismaMedicationsRepository } from "./repositories/prisma-medications.r
 configurePatientsRepository(new PrismaPatientsRepository());
 configureEncountersRepository(new PrismaEncountersRepository());
 configureMedicationsRepository(new PrismaMedicationsRepository());
+configureUsersRepository(new PrismaUsersRepository());
 
 export const app = express();
 

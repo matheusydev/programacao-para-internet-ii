@@ -10,6 +10,7 @@
 export type Encounter = {
   id: number;
   patientId: number;
+  professionalId: number | null;
   startedAt: string;
   chiefComplaint: string;
   notes: string | null;
@@ -18,6 +19,7 @@ export type Encounter = {
 /** Dados necessários para registrar um atendimento. */
 export type NewEncounter = {
   patientId: number;
+  professionalId: number | null;
   startedAt: string;
   chiefComplaint: string;
   /** Explícito: `null` quando não há conduta. Quem chama decide isso. */
