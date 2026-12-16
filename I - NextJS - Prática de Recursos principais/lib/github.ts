@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-type GithubProfile = {
+export type GithubProfile = {
   login: string;
   name: string | null;
   avatar_url: string;
@@ -76,6 +76,22 @@ async function fetchRecentEvents(username: string): Promise<GithubEvent[]> {
     ),
   );
   return batches.flat().slice(0, 300);
+}
+
+export async function fetchGithubProfile(username: string): Promise<GithubResult<GithubProfile>> {
+  "use cache";
+  cacheTag(`github-${username.toLowerCase()}`);
+
+  try {
+    const profile = await githubGet<GithubProfile>(`/users/${encodeURIComponent(username)}`);
+    cacheLife("hours");
+    return { ok: true, data: profile };
+  } catch (error) {
+    if (!(error instanceof GithubApiError)) throw error;
+    // Validade curta para não prender uma falha ou um limite da API no cache por horas.
+    cacheLife("seconds");
+    return { ok: false, status: error.status };
+  }
 }
 
 export async function fetchGithubSource(username: string): Promise<GithubResult<GithubSource>> {

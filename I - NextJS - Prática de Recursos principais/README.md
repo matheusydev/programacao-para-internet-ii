@@ -12,6 +12,7 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | `/[usuario]/[tela]` | `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Cinco histórias com métricas do Wrapped salvo |
 | Layout de `/[usuario]/[tela]` | `app/(site)/[usuario]/(stories)/layout.tsx` | Player compartilhado e barra de progresso persistente |
 | Carregamento das histórias | `app/(site)/[usuario]/(stories)/[tela]/loading.tsx` | Skeleton exibido durante a carga da tela |
+| Erro na capa | `app/(site)/[usuario]/error.tsx` | Falha ou limite da API do GitHub, com ação “Tentar de novo” |
 | Erro nas histórias | `app/(site)/[usuario]/(stories)/[tela]/error.tsx` | Limite de erro com ação “Tentar de novo” |
 | Rotas inexistentes | `app/(site)/[usuario]/not-found.tsx` e `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Página própria e `notFound()` para tela inválida |
 | Streaming no Ranking | `app/(site)/ranking/page.tsx`, `sections.tsx` | Dois limites `<Suspense>` independentes para as seções do ranking |
@@ -41,7 +42,7 @@ As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wra
 | 2 | Sistema de Layouts | `app/layout.tsx`, `(site)/layout.tsx`, `[usuario]/(stories)/layout.tsx` |
 | 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` |
 | 4 | Loading e Streaming | `[usuario]/(stories)/[tela]/loading.tsx`, `(site)/page.tsx`, `ranking/page.tsx` |
-| 5 | Tratamento de Erros | `[usuario]/not-found.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |
+| 5 | Tratamento de Erros | `[usuario]/page.tsx` (confere o usuário no GitHub), `[usuario]/not-found.tsx`, `[usuario]/error.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |
 | 6 | Server Components | Páginas e layouts em `app/(site)`; componentes de interação com `'use client'` no player, formulários e limite de erro |
 | 7 | Busca de Dados | `lib/github.ts`, `lib/metrics.ts`, `lib/supabase.ts`, `lib/wrapped.ts` |
 | 8 | Sistema de Cache | `'use cache'`, `cacheLife` e `cacheTag` em `lib/github.ts` e `lib/wrapped.ts` |

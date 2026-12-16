@@ -4,13 +4,10 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { GithubApiError } from "./github";
 import { generateWrappedMetrics } from "./metrics";
+import { isValidUsername } from "./validation";
 import { getWrapped, insertReaction, saveWrapped } from "./wrapped";
 import type { ReactionKind } from "./types";
 import type { ActionState } from "./action-types";
-
-function isValidUsername(username: string) {
-  return /^[a-zA-Z0-9](?:-?[a-zA-Z0-9]){0,38}$/.test(username);
-}
 
 function formValue(formData: FormData, key: string) {
   const value = formData.get(key);
