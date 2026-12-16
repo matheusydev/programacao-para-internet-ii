@@ -1,15 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
-import { getStoryHref, getStoryIndex, stories } from "@/lib/stories";
+import { getFirstStoryHref, getStoryIndex, stories } from "@/lib/stories";
 import { isValidUsername } from "@/lib/validation";
 import { getReactionCounts, getWrapped } from "@/lib/wrapped";
 import { SummaryCard } from "../../summary-card";
 import { ReactionForm } from "./reaction-form";
 import { RhythmChart } from "./rhythm-chart";
+import { Icon } from "../../../ui-icon";
 
-const titleClass = "break-words text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl";
-const pillClass = "rounded-full bg-(--story-fg) px-5 py-3 font-semibold text-(--story-bg) hover:opacity-90";
+const barColors = ["bg-cobalt", "bg-bubblegum", "bg-tangerine", "bg-lilac", "bg-accent"];
 
 export default async function StoryPage({
   params,
@@ -30,116 +30,129 @@ export default async function StoryPage({
 
   let storyContent: ReactNode;
   if (tela === "numeros") {
+    const stats = [
+      ["repo", "Repositórios públicos", metrics.totals.publicRepositories, "bg-accent"],
+      ["star", "Estrelas recebidas", metrics.totals.stars, "bg-bubblegum"],
+      ["users", "Seguidores", metrics.totals.followers, "bg-lilac"],
+    ] as const;
+
     storyContent = (
       <>
-        <h1 className={titleClass}>{metrics.profile.name ?? metrics.username}, seus números</h1>
-        <dl className="mt-8 space-y-6">
-          {[
-            ["Repositórios públicos", metrics.totals.publicRepositories],
-            ["Seguidores", metrics.totals.followers],
-            ["Estrelas recebidas", metrics.totals.stars],
-          ].map(([label, value]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="mt-1 text-lg font-semibold">{label}</dt>
-              <dd className="text-6xl font-black tabular-nums tracking-tight">{Number(value).toLocaleString("pt-BR")}</dd>
-            </div>
-          ))}
+        <h1 className="story-title">Seus<br /> números</h1>
+        <dl className="grid gap-4">
+          {stats.map(([icon, label, value, color]) => {
+            const number = value.toLocaleString("pt-BR");
+            return (
+              <div key={label} className={`story-block grid grid-cols-[auto_1fr] items-center gap-x-4 ${color}`}>
+                <dt className="contents">
+                  <span className="row-span-2 grid size-[14cqi] place-items-center rounded-2xl border-[2.5px] border-black bg-paper [&>svg]:size-[8cqi]">
+                    <Icon name={icon} />
+                  </span>
+                  <span className="self-start text-[4cqi] font-bold">{label}</span>
+                </dt>
+                <dd className="col-start-2 row-start-1 self-end font-black leading-none tracking-tight"
+                  style={{ fontSize: `min(14cqi, ${92 / number.length}cqi)` }}>{number}</dd>
+              </div>
+            );
+          })}
         </dl>
       </>
     );
   } else if (tela === "linguagens") {
     const [favorite] = metrics.languages;
-    storyContent = favorite ? (
+    storyContent = (
       <>
-        <h1 className={titleClass}>Seu idioma favorito foi {favorite.name}</h1>
-        <p className="mt-3 opacity-75">As linguagens principais dos seus repositórios públicos.</p>
-        <ol className="mt-8 space-y-5">
-          {metrics.languages.map((language, index) => (
-            <li key={language.name}>
-              <div className="flex items-baseline gap-3">
-                <span aria-hidden="true" className="font-mono text-xs">{String(index + 1).padStart(2, "0")}</span>
-                <span className="min-w-0 break-words text-xl font-black">{language.name}</span>
-                <span className="ml-auto shrink-0 text-sm font-medium tabular-nums">{language.repositories} {language.repositories === 1 ? "repo" : "repos"}</span>
-              </div>
-              {/* A lista vem ordenada: a largura é proporcional à linguagem nº 1, com mínimo de 6%. */}
-              <div aria-hidden="true" className="mt-2 h-3 overflow-hidden rounded-full bg-black/10">
-                <div
-                  className="h-full rounded-full bg-(--story-fg)"
-                  style={{ width: `${Math.max((language.repositories / favorite.repositories) * 100, 6)}%` }}
-                />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </>
-    ) : (
-      <>
-        <h1 className={titleClass}>{story.title}</h1>
-        <p className="mt-8 text-lg">Nenhuma linguagem principal disponível nos repositórios públicos.</p>
+        <h1 className="story-title text-[14.5cqi]">Suas<br /> linguagens</h1>
+        {favorite ? (
+          <ol className="grid gap-3">
+            {metrics.languages.map(({ name, repositories }, index) => (
+              <li key={name} className={`story-block ${index === 0 ? "bg-lilac" : "bg-paper py-2.5"}`}>
+                <div className="flex flex-wrap items-center justify-between gap-x-2">
+                  <strong className={`font-black tracking-tight ${index === 0 ? "text-[7cqi]" : "text-[4.8cqi]"}`}>{name}</strong>
+                  <span className="text-sm font-bold">{repositories.toLocaleString("pt-BR")} {repositories === 1 ? "repo" : "repos"}</span>
+                </div>
+                <div aria-hidden="true" className="mt-1.5 h-3.5 overflow-hidden rounded-full border-2 border-black bg-white">
+                  <div className={`h-full ${barColors[index % barColors.length]}`}
+                    style={{ width: `${100 * repositories / Math.max(1, favorite.repositories)}%` }} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : <p className="story-block bg-paper">Nenhuma linguagem principal disponível nos repositórios públicos.</p>}
       </>
     );
   } else if (tela === "destaque") {
     const featured = metrics.featuredRepository;
     storyContent = featured ? (
       <>
-        <p className="text-lg">Seu repositório mais estrelado</p>
-        <h1 className="mt-2 break-words text-5xl font-black leading-none tracking-tight sm:text-6xl">{featured.name}</h1>
-        <p className="mt-8 text-7xl font-black tabular-nums tracking-tight"><span aria-hidden="true">★ </span>{featured.stars.toLocaleString("pt-BR")}</p>
-        <p className="mt-2 font-semibold">{featured.stars === 1 ? "estrela" : "estrelas"}{featured.language && ` · ${featured.language}`}</p>
-        <p className="mb-8 mt-5 max-w-xl break-words text-lg">{featured.description ?? "Sem descrição."}</p>
-        <a className={`mt-auto self-start ${pillClass}`} href={featured.url} target="_blank" rel="noreferrer">Abrir no GitHub ↗</a>
+        <p className="story-kicker flex items-center gap-2"><Icon name="repo" /> Seu repositório mais estrelado</p>
+        <h1 className="story-title" style={{ fontSize: featured.name.length > 24 ? "9cqi" : "13cqi" }}>{featured.name}</h1>
+        <div className="story-block grid grid-cols-2 items-center divide-x-2 divide-black bg-paper">
+          <div className="pr-2">
+            <span className="flex items-center gap-1.5 text-sm font-bold"><Icon name="star" /> Estrelas</span>
+            <strong className="font-black tracking-tight" style={{ fontSize: featured.stars >= 1_000_000 ? "5cqi" : "7cqi" }}>
+              {featured.stars.toLocaleString("pt-BR")}
+            </strong>
+          </div>
+          <div className="pl-3">
+            <span className="flex items-center gap-1.5 text-sm font-bold"><Icon name="code" /> Linguagem</span>
+            <strong className="text-[5cqi] font-black tracking-tight">{featured.language ?? "Sem dados"}</strong>
+          </div>
+        </div>
+        <p className="whitespace-pre-line text-lg leading-snug font-medium">{featured.description || "Sem descrição."}</p>
+        <a className="action self-start" href={featured.url} target="_blank" rel="noreferrer">Abrir no GitHub <Icon name="diagonal" /></a>
       </>
     ) : (
       <>
-        <h1 className={titleClass}>{story.title}</h1>
-        <p className="mt-8 text-lg">Ainda não há repositórios públicos para destacar.</p>
+        <h1 className="story-title text-[13cqi]">{story.title}</h1>
+        <p className="story-block bg-paper">Ainda não há repositórios públicos para destacar.</p>
       </>
     );
   } else if (tela === "ritmo") {
     const { busiestDay, busiestTime, eventsAnalyzed, peakHour, period, timezone, weekdayCounts } = metrics.rhythm;
     storyContent = (
       <>
+        <p className="story-kicker flex items-center gap-2"><Icon name="code" /> Seu ritmo</p>
         {eventsAnalyzed === 0 ? (
-          <h1 className={titleClass}>Sem atividade pública nos últimos 30 dias</h1>
+          <h1 className="story-title text-[12cqi]">Sem atividade pública nos últimos 30 dias</h1>
         ) : (
-          <>
-            <p className="text-lg">Seu dia mais ativo</p>
-            <h1 className={`mt-1 ${titleClass}`}>{busiestDay}</h1>
-            <p className="mt-3 text-lg">
-              principalmente de <strong className="font-bold text-accent">{busiestTime}</strong>
-              {/* 0 é um horário válido (meia-noite), por isso a comparação com null e undefined. */}
-              {peakHour != null && ` · hora com mais eventos: ${peakHour}h`}
-            </p>
-            {weekdayCounts && <RhythmChart counts={weekdayCounts} />}
-          </>
+          <div>
+            <p className="mb-2 text-lg font-semibold">Seu dia mais ativo</p>
+            <h1 className="story-title text-[13cqi] first-letter:uppercase">{busiestDay}</h1>
+            <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+              {peakHour != null && (
+                <div>
+                  <dt className="text-sm font-semibold">Hora de pico</dt>
+                  <dd className="text-[7cqi] font-black tracking-tight text-accent">{peakHour}h</dd>
+                </div>
+              )}
+              <div>
+                <dt className="text-sm font-semibold">Período mais ativo</dt>
+                <dd className="text-[7cqi] font-black tracking-tight text-accent first-letter:uppercase">{busiestTime}</dd>
+              </div>
+            </dl>
+          </div>
         )}
-        <div className="mt-auto pt-8">
-          <p className="rounded-2xl bg-white/10 p-4 text-sm">
-            <strong className="font-bold">Atenção:</strong> {period} {eventsAnalyzed.toLocaleString("pt-BR")} {eventsAnalyzed === 1 ? "evento analisado" : "eventos analisados"}, {timezone === "UTC" ? "fuso UTC" : timezone}.
-          </p>
-        </div>
+        {weekdayCounts && <RhythmChart counts={weekdayCounts} />}
+        <aside className="story-block bg-lilac text-sm leading-snug">
+          <strong className="mb-1 block font-black">{eventsAnalyzed.toLocaleString("pt-BR")} {eventsAnalyzed === 1 ? "evento analisado" : "eventos analisados"} · {timezone === "UTC" ? "fuso UTC" : timezone}</strong>
+          {period}
+        </aside>
       </>
     );
   } else {
     storyContent = (
       <>
-        <h1 className={`mb-8 ${titleClass}`}>Esse foi o seu ano</h1>
+        <h1 className="story-title text-[12cqi]">Esse foi o seu ano</h1>
         <SummaryCard wrapped={wrapped} />
         {reactionCounts && <ReactionForm username={metrics.username} counts={reactionCounts} />}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link className={pillClass} href={`${coverHref}/compartilhar`}>Compartilhar</Link>
-          <Link className="rounded-full px-5 py-3 font-semibold ring-2 ring-inset ring-(--story-fg)/30 hover:bg-current/10" href={getStoryHref(usuario, stories[0].slug)}>↺ Ver de novo</Link>
+        <div className="flex flex-wrap gap-3">
+          <Link className="action grow px-2 text-sm" href={`${coverHref}/compartilhar`}><Icon name="share" /> Compartilhar</Link>
+          <Link className="action grow bg-paper px-2 text-sm" href={getFirstStoryHref(usuario)}><Icon name="replay" /> Ver de novo</Link>
         </div>
       </>
     );
   }
 
-  return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-8 pt-5">
-      <article key={storyIndex} className="story-enter flex flex-1 flex-col">
-        <p className="mb-6 text-xs font-semibold uppercase tracking-[0.3em]">GitHub Wrapped {wrapped.year} · {story.title}</p>
-        <div className="flex flex-1 flex-col">{storyContent}</div>
-      </article>
-    </main>
-  );
+  return <main key={storyIndex} className="story-content story-enter">{storyContent}</main>;
 }

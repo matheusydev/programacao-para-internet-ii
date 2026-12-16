@@ -5,6 +5,7 @@ import { useParams, useRouter, useSelectedLayoutSegment } from "next/navigation"
 import { getStoryHref, getStoryIndex, stories, STORY_DURATION_MS } from "@/lib/stories";
 
 import Link from "next/link";
+import { Icon } from "../../ui-icon";
 import { useSoundtrack } from "./use-soundtrack";
 
 const total = stories.length;
@@ -175,10 +176,10 @@ export function StoryProgress({ header, children }: { header: ReactNode; childre
   const previous = activeIndex ? getStoryHref(username, stories[activeIndex - 1].slug) : cover;
   const next = stories[activeIndex + 1];
   const arrow = "absolute top-1/2 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-3xl hover:bg-white/25 sm:flex";
-  const control = "grid size-9 place-items-center rounded-full hover:bg-white/20";
+  const control = "grid size-11 place-items-center rounded-full hover:bg-current/10";
   return (
     <div
-      className="story-player fixed inset-0 z-40 grid place-items-center overflow-hidden bg-[#050507] text-white"
+      className="story-player fixed inset-0 z-40 grid place-items-center overflow-hidden bg-background text-white"
       data-story={activeIndex}
       onClickCapture={(event) => {
         if (sound.blocked && !(event.target as Element).closest("[data-sound]")) sound.unlock();
@@ -193,8 +194,8 @@ export function StoryProgress({ header, children }: { header: ReactNode; childre
         <div className="absolute inset-0 hidden bg-(--story-bg) opacity-30 blur-3xl transition-colors duration-400 motion-reduce:transition-none sm:block" />
         <Link className={arrow + " right-full mr-4"} href={previous} aria-label="Tela anterior">‹</Link>
         {next && <Link className={arrow + " left-full ml-4"} href={getStoryHref(username, next.slug)} aria-label="Próxima tela">›</Link>}
-        <div className="story-stage h-full select-none sm:rounded-[1.75rem]" data-story={activeIndex}>
-          <header className="absolute inset-x-0 top-0 z-10 bg-linear-to-b from-black/85 via-black/70 via-70% to-transparent px-3 pt-1 pb-7 text-white">
+        <div className="story-stage flex h-full flex-col select-none sm:rounded-[1.75rem] sm:border-[3px] sm:border-black sm:shadow-[10px_10px_0_black]">
+          <header className={`relative z-10 shrink-0 px-4 pt-1 ${sound.blocked ? "pb-8" : "pb-2"}`}>
             <div className="flex gap-1" role="group" aria-label={`Tela ${activeIndex + 1} de ${total}`}>
               {stories.map((story, index) => (
                 <button
@@ -205,9 +206,9 @@ export function StoryProgress({ header, children }: { header: ReactNode; childre
                   aria-current={index === activeIndex ? "step" : undefined}
                   onClick={() => goToStory(index)}
                 >
-                  <span className="h-[3px] w-full overflow-hidden rounded-full bg-white/30">
+                  <span className="h-[3px] w-full overflow-hidden rounded-full bg-current/25">
                     <span
-                      className="block h-full rounded-full bg-white"
+                      className="block h-full rounded-full bg-current"
                       style={{ width: index < activeIndex ? "100%" : index === activeIndex ? `${progress}%` : "0%" }}
                     />
                   </span>
@@ -220,23 +221,23 @@ export function StoryProgress({ header, children }: { header: ReactNode; childre
               {header}
               <div className="ml-auto flex shrink-0 items-center">
                 <button className={control} aria-label={isPaused ? "Continuar" : "Pausar"} onClick={() => setIsPaused(!isPaused)}>
-                  {isPaused ? "▶︎" : "❚❚"}
+                  <Icon name={isPaused ? "play" : "pause"} />
                 </button>
                 {!sound.failed && (
-                  <button data-sound className={control + (sound.blocked ? " bg-accent text-black" : "")}
+                  <button data-sound className={control + (sound.blocked ? " bg-paper text-black ring-2 ring-black" : "")}
                     aria-label={sound.blocked ? "Toque para ativar o som" : sound.enabled ? "Desligar som" : "Ligar som"} onClick={sound.toggle}>
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M3 9h4l5-4v14l-5-4H3z" />
                       <path d={sound.enabled && !sound.blocked ? "M16 8q4 4 0 8M19 5q7 7 0 14" : "M16 9l6 6m0-6-6 6"} />
                     </svg>
-                    {sound.blocked && <span className="absolute right-3 top-17 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-black">Toque para ativar o som</span>}
+                    {sound.blocked && <span className="absolute right-4 top-18 rounded-full border-2 border-black bg-paper px-3 py-1 text-xs font-bold text-black">Toque para ativar o som</span>}
                   </button>
                 )}
-                <Link className={control + " text-3xl"} href={cover} aria-label="Fechar">×</Link>
+                <Link className={control} href={cover} aria-label="Fechar"><Icon name="close" /></Link>
               </div>
             </div>
           </header>
-          <div key={activeIndex} className="absolute inset-x-0 bottom-0 top-20 flex cursor-pointer flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          <div key={activeIndex} className="flex min-h-0 flex-1 cursor-pointer flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             onPointerDown={startPress} onPointerUp={endPress} onPointerCancel={endPress} onLostPointerCapture={endPress}
             onPointerMove={(event) => {
               const press = gesture.current;
@@ -259,6 +260,16 @@ export function StoryProgress({ header, children }: { header: ReactNode; childre
           >
             {children}
           </div>
+          <footer aria-hidden="true" className="mx-5 flex shrink-0 items-center gap-3 border-t-2 border-current py-3 font-mono text-sm font-bold">
+            <Icon name="code" />
+            <span>{"{ }"}</span>
+            <span className="flex flex-1 gap-1">
+              {stories.map(({ slug }, i) => (
+                <span key={slug} className={`size-2.5 border-2 border-current ${i <= activeIndex ? "bg-current" : ""}`} />
+              ))}
+            </span>
+            <span>{String(activeIndex + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}</span>
+          </footer>
         </div>
       </div>
     </div>

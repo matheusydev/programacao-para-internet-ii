@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { GithubApiError } from "./github";
 import { generateWrappedMetrics } from "./metrics";
+import { getFirstStoryHref } from "./stories";
 import { isValidUsername } from "./validation";
 import { getWrapped, insertReaction, saveWrapped } from "./wrapped";
 import type { ReactionKind } from "./types";
@@ -41,7 +42,7 @@ export async function gerarWrapped(_previousState: ActionState, formData: FormDa
   }
 
   // Fora do try/catch porque redirect() funciona lançando uma exceção interna.
-  redirect(`/${encodeURIComponent(savedUsername)}`);
+  redirect(getFirstStoryHref(savedUsername));
 }
 
 export async function atualizarWrapped(_previousState: ActionState, formData: FormData): Promise<ActionState> {

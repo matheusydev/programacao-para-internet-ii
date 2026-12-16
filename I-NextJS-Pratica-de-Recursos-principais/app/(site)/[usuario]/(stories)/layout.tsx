@@ -12,9 +12,11 @@ async function StoryHeader({ params }: { params: Params }) {
 
   return (
     <div className="flex min-w-0 items-center gap-2 text-sm">
-      <Image className="size-8 shrink-0 rounded-full" src={wrapped.data.profile.avatarUrl} width={32} height={32} alt="" />
-      <strong className="truncate">@{wrapped.data.username}</strong>
-      <span className="shrink-0 text-xs">· Wrapped {wrapped.year}</span>
+      <Image className="size-10 shrink-0 rounded-full border-2 border-current" src={wrapped.data.profile.avatarUrl} width={40} height={40} alt="" />
+      <div className="min-w-0 leading-tight">
+        <strong className="block truncate text-base font-black" title={wrapped.data.username}>@{wrapped.data.username}</strong>
+        <span className="text-xs font-semibold">GitHub Wrapped {wrapped.year}</span>
+      </div>
     </div>
   );
 }
