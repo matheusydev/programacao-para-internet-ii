@@ -1,0 +1,145 @@
+# GitHub Wrapped
+
+**App publicado:** _adicione aqui a URL da Vercel_
+
+Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usuários do GitHub. O desenvolvimento segue as etapas de aprendizagem descritas em [PLANO.md](PLANO.md).
+
+## Rotas e arquivos principais
+
+| URL | Arquivo | Recurso demonstrado |
+| --- | --- | --- |
+| `/` | `app/(site)/page.tsx` | Página inicial |
+| `/ranking` | `app/(site)/ranking/page.tsx` | Rota estática |
+| `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com dados persistidos |
+| `/[usuario]/[tela]` | `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Cinco histórias com métricas do Wrapped salvo |
+| Slot do modal em `/[usuario]` | `app/(site)/[usuario]/layout.tsx` | Layout que recebe o slot paralelo `@modal` |
+| Layout de `/[usuario]/[tela]` | `app/(site)/[usuario]/(stories)/layout.tsx` | Player compartilhado e barra de progresso persistente |
+| Carregamento da capa | `app/(site)/[usuario]/loading.tsx` | Skeleton e limite de Suspense para tudo abaixo de `[usuario]` |
+| Carregamento das histórias | `app/(site)/[usuario]/(stories)/[tela]/loading.tsx` | Skeleton exibido durante a carga da tela |
+| Erro na capa | `app/(site)/[usuario]/error.tsx` | Falha ou limite da API do GitHub, com ação “Tentar de novo” |
+| Erro nas histórias | `app/(site)/[usuario]/(stories)/[tela]/error.tsx` | Limite de erro com ação “Tentar de novo” |
+| Rotas inexistentes | `app/(site)/[usuario]/not-found.tsx` e `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Página própria e `notFound()` para tela inválida |
+| Streaming no Ranking | `app/(site)/ranking/page.tsx`, `app/(site)/ranking/sections.tsx` | Dois limites `<Suspense>` independentes para as seções do ranking |
+| GitHub e métricas | `lib/github.ts`, `lib/metrics.ts` | Perfil, repositórios, linguagens, estrelas e ritmo recente |
+| Acesso ao Supabase | `lib/supabase.ts`, `lib/wrapped.ts` | Cliente server-side, persistência, ranking, visualizações e reações |
+| Cache | `lib/github.ts`, `lib/wrapped.ts` | GitHub e Wrapped, por usuário, com `cacheLife("hours")`; Ranking com `cacheLife("minutes")` |
+| Server Actions | `lib/actions.ts`, `app/(site)/home-form.tsx`, `app/(site)/[usuario]/refresh-button.tsx`, `app/(site)/[usuario]/(stories)/[tela]/reaction-form.tsx` | Geração validada, atualização, reações com `useActionState` e invalidação de cache |
+| API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` | GET do Wrapped salvo e POST de visualização |
+| `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
+| `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Modal com o resumo, em rota interceptada no slot `@modal` |
+
+Os grupos `(site)` e `(stories)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa ou no resumo abre a versão modal.
+
+O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `[tela]`, então a barra permanece montada quando a tela muda. Cada aba registra uma visualização por usuário, marcada no `sessionStorage` só depois de a API confirmar o registro.
+
+O player avança a cada seis segundos. Clicar no terço esquerdo da tela volta, e no resto avança; as teclas ←/→ e os segmentos da barra também trocam de tela. O botão “Pausar” ou a tecla espaço param o avanço, que também para enquanto a aba está escondida, e a barra retoma de onde parou. O tempo e a ordem das telas ficam em `lib/stories.ts`.
+
+O app usa um tema escuro único, definido em `app/globals.css`, que não depende do modo claro ou escuro do sistema. Cada tela tem a própria cor: o player grava o índice em `data-story`, e o CSS troca `--story-bg` e `--story-fg`. Como a área da tela não remonta, a cor muda com uma transição de 400 ms, desligada com `prefers-reduced-motion`.
+
+O GitHub devolve as datas dos eventos em UTC e não informa o fuso da pessoa, então `lib/metrics.ts` converte dia e hora para o horário de Brasília (`America/Sao_Paulo`) com `Intl.DateTimeFormat`. A API de eventos só cobre os últimos 30 dias, com no máximo 300 eventos, e a tela Ritmo avisa isso. Wrappeds gerados antes dessa mudança continuam abrindo, com “fuso UTC” e sem gráfico, até serem atualizados.
+
+Forks não contam nas linguagens nem no repositório destaque, porque são código de outras pessoas. O total de estrelas soma todos os repositórios.
+
+As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wrappeds usam `wrapped-{usuario}`; o Ranking usa `wrapped-ranking` com `cacheLife("minutes")`. Falhas do GitHub ficam no cache só por `cacheLife("seconds")`. As Server Actions invalidam essas tags ao salvar dados, e o POST de visualização invalida o Wrapped e o Ranking.
+
+## Estrutura de pastas
+
+```text
+app/
+├── layout.tsx, globals.css
+├── (site)/
+│   ├── layout.tsx, page.tsx, home-form.tsx
+│   ├── ranking/
+│   │   └── page.tsx, sections.tsx
+│   └── [usuario]/
+│       ├── layout.tsx, page.tsx, loading.tsx, error.tsx, not-found.tsx
+│       ├── refresh-button.tsx, share-actions.tsx, summary-card.tsx, modal-shell.tsx
+│       ├── compartilhar/
+│       │   └── page.tsx
+│       ├── @modal/
+│       │   ├── default.tsx, page.tsx
+│       │   ├── [...catchAll]/
+│       │   │   └── page.tsx
+│       │   └── (.)compartilhar/
+│       │       └── page.tsx
+│       └── (stories)/
+│           ├── layout.tsx, story-progress.tsx
+│           └── [tela]/
+│               └── page.tsx, loading.tsx, error.tsx, reaction-form.tsx, rhythm-chart.tsx
+└── api/
+    └── wrapped/
+        └── [usuario]/
+            ├── route.ts
+            └── view/
+                └── route.ts
+lib/
+└── action-types.ts, actions.ts, github.ts, metrics.ts, stories.ts, supabase.ts, types.ts, validation.ts, wrapped.ts
+supabase/
+└── schema.sql
+```
+
+## Requisito → arquivo(s)
+
+Na tabela, os caminhos que não começam com `app/` ou `lib/` partem de `app/(site)/`.
+
+| # | Recurso do Next.js | Arquivo(s) |
+| --- | --- | --- |
+| 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/(stories)/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx`; `[usuario]/@modal/page.tsx` e `[usuario]/@modal/[...catchAll]/page.tsx` (limpam o slot ao sair do modal) |
+| 2 | Sistema de Layouts | `app/layout.tsx` (fonte Geist com `next/font` e tema), `app/(site)/layout.tsx`, `[usuario]/layout.tsx` (slot `@modal`), `[usuario]/(stories)/layout.tsx` (player) |
+| 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` (clique na tela, setas do teclado e avanço automático) e em `[usuario]/modal-shell.tsx` (`router.back()`) |
+| 4 | Loading e Streaming | `loading.tsx` em `[usuario]/loading.tsx` e `[usuario]/(stories)/[tela]/loading.tsx`; `<Suspense>` em `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/compartilhar/page.tsx` e `[usuario]/@modal/(.)compartilhar/page.tsx` |
+| 5 | Tratamento de Erros | `[usuario]/page.tsx` (confere o usuário no GitHub), `[usuario]/not-found.tsx`, `[usuario]/error.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |
+| 6 | Server Components | Todas as páginas e layouts; os únicos Client Components estão na lista abaixo da tabela |
+| 7 | Busca de Dados | `lib/github.ts`, `lib/metrics.ts`, `lib/supabase.ts`, `lib/wrapped.ts` |
+| 8 | Sistema de Cache | `'use cache'`, `cacheLife` e `cacheTag` em `lib/github.ts` e `lib/wrapped.ts` |
+| 9 | Server Actions | `lib/actions.ts`, `app/(site)/home-form.tsx`, `[usuario]/refresh-button.tsx`, `[usuario]/(stories)/[tela]/reaction-form.tsx` |
+| 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` |
+
+Arquivos com `'use client'` e o motivo de cada um:
+
+| Arquivo | Por que roda no navegador |
+| --- | --- |
+| `app/(site)/home-form.tsx` | `useActionState`: mensagem de erro e botão "Gerando…" |
+| `app/(site)/[usuario]/refresh-button.tsx` | `useActionState`: botão "Atualizando…" |
+| `app/(site)/[usuario]/share-actions.tsx` | Área de transferência e `navigator.share` |
+| `app/(site)/[usuario]/modal-shell.tsx` | `router.back()`, tecla Esc e foco |
+| `app/(site)/[usuario]/error.tsx` | Todo `error.tsx` é Client Component; o botão chama `retry()` |
+| `app/(site)/[usuario]/(stories)/story-progress.tsx` | Temporizador, clique, teclado e `useRouter` |
+| `app/(site)/[usuario]/(stories)/[tela]/reaction-form.tsx` | `useActionState`: envio e mensagem da reação |
+| `app/(site)/[usuario]/(stories)/[tela]/error.tsx` | Todo `error.tsx` é Client Component; o botão chama `retry()` |
+
+## Como rodar localmente
+
+1. Copie o arquivo de ambiente de exemplo e preencha os valores (tabela abaixo). No PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+2. Rode o [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor do projeto no Supabase. Ele pode ser executado mais de uma vez e já inclui os GRANTs exigidos pelos projetos novos do Supabase.
+3. Instale as dependências e inicie o app:
+
+   ```powershell
+   npm install
+   npm run dev
+   ```
+
+4. Abra [http://localhost:3000](http://localhost:3000).
+
+### Variáveis de ambiente
+
+| Variável | Obrigatória | Valor |
+| --- | --- | --- |
+| `SUPABASE_URL` | Sim | URL do projeto, só até `.supabase.co`, sem `/rest/v1` |
+| `SUPABASE_SECRET_KEY` | Sim | A chave secret do projeto (`sb_secret_...`) |
+| `GITHUB_TOKEN` | Não | Token do GitHub; aumenta o limite da API de 60 para 5.000 requisições por hora |
+
+As três são lidas só no servidor. Nunca use o prefixo `NEXT_PUBLIC_` nelas, porque isso as enviaria ao navegador.
+
+## Deploy na Vercel
+
+1. Importe o repositório na Vercel.
+2. Em **Root Directory**, escolha `I - NextJS - Prática de Recursos principais`.
+3. Cadastre as três variáveis de ambiente da tabela acima antes do primeiro deploy.
+
+O build precisa das variáveis do Supabase e do banco já criado com o `supabase/schema.sql`: a Home e o Ranking são pré-renderizados com dados do banco. Sem isso, o build falha.
