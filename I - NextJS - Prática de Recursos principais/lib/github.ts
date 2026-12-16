@@ -15,6 +15,7 @@ type GithubRepository = {
   html_url: string;
   stargazers_count: number;
   language: string | null;
+  fork: boolean;
 };
 
 type GithubEvent = {

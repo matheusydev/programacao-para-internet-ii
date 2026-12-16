@@ -16,13 +16,19 @@ export type WrappedMetrics = {
     description: string | null;
     url: string;
     stars: number;
+    // Opcional: os Wrappeds gravados antes deste campo não o têm.
+    language?: string | null;
   } | null;
   rhythm: {
     busiestDay: string;
     busiestTime: string;
     eventsAnalyzed: number;
     period: string;
-    timezone: "UTC";
+    timezone: string;
+    // Opcionais: os Wrappeds gravados antes destes campos não os têm.
+    weekdayCounts?: number[];
+    timeSlotCounts?: number[];
+    peakHour?: number | null;
   };
   generatedAt: string;
 };

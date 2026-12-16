@@ -2,8 +2,31 @@ import "server-only";
 import type { WrappedMetrics } from "./types";
 import { fetchGithubSource, GithubApiError } from "./github";
 
-const weekdays = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+export const weekdays = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const timeSlots = ["madrugada (00h–05h)", "manhã (06h–11h)", "tarde (12h–17h)", "noite (18h–23h)"];
+
+// A API devolve as datas em UTC. O GitHub não informa o fuso da pessoa, então o app usa o
+// horário de Brasília. O formatador é caro de criar, por isso existe um só para o módulo.
+const weekdayKeys = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const brasiliaFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Sao_Paulo",
+  weekday: "short",
+  hour: "numeric",
+  hourCycle: "h23",
+});
+
+function toBrasiliaTime(isoDate: string) {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const parts = brasiliaFormatter.formatToParts(date);
+  const getPart = (type: "weekday" | "hour") => parts.find((part) => part.type === type)?.value ?? "";
+  return { weekday: weekdayKeys.indexOf(getPart("weekday")), hour: Number(getPart("hour")) };
+}
+
+function indexOfMax(counts: number[]) {
+  return counts.indexOf(Math.max(...counts));
+}
 
 export async function generateWrappedMetrics(username: string, year: number): Promise<WrappedMetrics> {
   const result = await fetchGithubSource(username);
@@ -11,8 +34,11 @@ export async function generateWrappedMetrics(username: string, year: number): Pr
   if (!result.ok) throw new GithubApiError("GitHub API request failed", result.status);
   const { profile, repositories, events } = result.data;
 
+  // Forks são código de outras pessoas: não contam como linguagem nem como destaque.
+  const ownRepositories = repositories.filter((repository) => !repository.fork);
+
   const languageCounts = new Map<string, number>();
-  for (const repository of repositories) {
+  for (const repository of ownRepositories) {
     if (repository.language) {
       languageCounts.set(repository.language, (languageCounts.get(repository.language) ?? 0) + 1);
     }
@@ -23,20 +49,24 @@ export async function generateWrappedMetrics(username: string, year: number): Pr
     .sort((a, b) => b.repositories - a.repositories || a.name.localeCompare(b.name))
     .slice(0, 5);
 
-  const featured = [...repositories].sort((a, b) => b.stargazers_count - a.stargazers_count)[0];
+  const featured = [...ownRepositories].sort(
+    (a, b) => b.stargazers_count - a.stargazers_count || a.name.localeCompare(b.name),
+  )[0];
   const weekdayCounts = Array.from({ length: 7 }, () => 0);
-  const timeCounts = Array.from({ length: 4 }, () => 0);
+  const timeSlotCounts = Array.from({ length: 4 }, () => 0);
+  const hourCounts = Array.from({ length: 24 }, () => 0);
+  let eventsAnalyzed = 0;
 
   for (const event of events) {
-    const date = new Date(event.created_at);
-    if (Number.isNaN(date.getTime())) continue;
-    weekdayCounts[date.getUTCDay()] += 1;
-    timeCounts[Math.floor(date.getUTCHours() / 6)] += 1;
+    const time = toBrasiliaTime(event.created_at);
+    if (!time) continue;
+    weekdayCounts[time.weekday] += 1;
+    timeSlotCounts[Math.floor(time.hour / 6)] += 1;
+    hourCounts[time.hour] += 1;
+    eventsAnalyzed += 1;
   }
 
-  const busiestDayIndex = weekdayCounts.indexOf(Math.max(...weekdayCounts));
-  const busiestTimeIndex = timeCounts.indexOf(Math.max(...timeCounts));
-  const hasEvents = events.length > 0;
+  const hasEvents = eventsAnalyzed > 0;
 
   return {
     username: profile.login,
@@ -54,14 +84,18 @@ export async function generateWrappedMetrics(username: string, year: number): Pr
           description: featured.description,
           url: featured.html_url,
           stars: featured.stargazers_count,
+          language: featured.language,
         }
       : null,
     rhythm: {
-      busiestDay: hasEvents ? weekdays[busiestDayIndex] : "sem atividade recente",
-      busiestTime: hasEvents ? timeSlots[busiestTimeIndex] : "sem eventos nos últimos 30 dias",
-      eventsAnalyzed: events.length,
-      period: "Eventos públicos recentes: até 30 dias e no máximo 300 registros.",
-      timezone: "UTC",
+      busiestDay: hasEvents ? weekdays[indexOfMax(weekdayCounts)] : "sem atividade recente",
+      busiestTime: hasEvents ? timeSlots[indexOfMax(timeSlotCounts)] : "sem eventos nos últimos 30 dias",
+      eventsAnalyzed,
+      period: "A API de eventos do GitHub só devolve os últimos 30 dias, com no máximo 300 eventos.",
+      timezone: "horário de Brasília",
+      weekdayCounts,
+      timeSlotCounts,
+      peakHour: hasEvents ? indexOfMax(hourCounts) : null,
     },
     generatedAt: new Date().toISOString(),
   };

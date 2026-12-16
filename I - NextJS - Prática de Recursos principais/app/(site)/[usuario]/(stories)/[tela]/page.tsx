@@ -5,6 +5,7 @@ import { getStoryHref, getStoryIndex, stories } from "@/lib/stories";
 import { isValidUsername } from "@/lib/validation";
 import { getReactionCounts, getWrapped } from "@/lib/wrapped";
 import { ReactionForm } from "./reaction-form";
+import { RhythmChart } from "./rhythm-chart";
 
 export default async function StoryPage({
   params,
@@ -51,18 +52,26 @@ export default async function StoryPage({
     const featured = metrics.featuredRepository;
     storyContent = featured ? (
       <article className="mt-8 rounded-3xl border border-zinc-200 bg-white p-7">
-        <p className="text-sm font-semibold text-violet-700">{featured.stars.toLocaleString("pt-BR")} estrelas</p>
+        <p className="text-sm font-semibold text-violet-700">{featured.stars.toLocaleString("pt-BR")} estrelas{featured.language && ` · ${featured.language}`}</p>
         <h2 className="mt-2 text-2xl font-bold">{featured.name}</h2>
         <p className="mt-3 text-zinc-600">{featured.description ?? "Sem descrição."}</p>
         <a className="mt-6 inline-block font-semibold text-violet-700 hover:text-violet-900" href={featured.url} target="_blank" rel="noreferrer">Abrir no GitHub ↗</a>
       </article>
     ) : <p className="mt-8 text-zinc-600">Ainda não há repositórios públicos para destacar.</p>;
   } else if (tela === "ritmo") {
+    const { busiestDay, busiestTime, eventsAnalyzed, peakHour, period, timezone, weekdayCounts } = metrics.rhythm;
     storyContent = (
       <article className="mt-8 rounded-3xl border border-zinc-200 bg-white p-7">
-        <p className="text-2xl font-bold text-violet-800">{metrics.rhythm.busiestDay}</p>
-        <p className="mt-2 text-lg">Seu horário mais ativo: {metrics.rhythm.busiestTime}</p>
-        <p className="mt-4 text-sm text-zinc-600">{metrics.rhythm.period} {metrics.rhythm.eventsAnalyzed} eventos analisados em {metrics.rhythm.timezone}.</p>
+        <p className="text-2xl font-bold text-violet-800">{busiestDay}</p>
+        <p className="mt-2 text-lg">
+          Seu horário mais ativo: {busiestTime}
+          {/* 0 é um horário válido (meia-noite), por isso a comparação com null e undefined. */}
+          {peakHour != null && ` · pico às ${peakHour}h`}
+        </p>
+        {weekdayCounts && <RhythmChart counts={weekdayCounts} />}
+        <p className="mt-4 text-sm text-zinc-600">
+          {period} {eventsAnalyzed.toLocaleString("pt-BR")} {eventsAnalyzed === 1 ? "evento analisado" : "eventos analisados"}, {timezone === "UTC" ? "fuso UTC" : timezone}.
+        </p>
       </article>
     );
   } else {
