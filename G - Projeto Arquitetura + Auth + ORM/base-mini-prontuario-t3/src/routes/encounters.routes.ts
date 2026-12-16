@@ -8,8 +8,15 @@ import { Router } from "express";
 import * as encountersController from "../controllers/encounters.controller";
 import { validate } from "../middlewares/validate";
 import { createEncounterSchema } from "../validation/encounters.schemas";
+import { requireAuth, requireRole } from "../middlewares/auth";
 
 export const encountersRouter = Router({ mergeParams: true });
 
+encountersRouter.use(requireAuth);
 encountersRouter.get("/", encountersController.listByPatient);
-encountersRouter.post("/", validate(createEncounterSchema), encountersController.create);
+encountersRouter.post(
+  "/",
+  requireRole("admin", "profissional"),
+  validate(createEncounterSchema),
+  encountersController.create,
+);

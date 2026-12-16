@@ -11,6 +11,7 @@
  * é o controller.
  */
 import type { MedicationsRepository } from "../repositories/medications.repository";
+import { ForbiddenError } from "../errors/HttpError";
 import { getEncounterById } from "./encounters.service";
 import type { CreateMedicationInput } from "../validation/medications.schemas";
 
@@ -34,8 +35,15 @@ export async function listMedicationsByEncounter(encounterId: number) {
   return repo().findByEncounterId(encounterId);
 }
 
-export async function createMedication(encounterId: number, input: CreateMedicationInput) {
-  await getEncounterById(encounterId); // 404 se o atendimento não existe
+export async function createMedication(
+  encounterId: number,
+  professionalId: number,
+  input: CreateMedicationInput,
+) {
+  const encounter = await getEncounterById(encounterId); // 404 se o atendimento não existe
+  if (encounter.professionalId !== professionalId) {
+    throw new ForbiddenError("Só quem registrou o atendimento pode prescrever nele.");
+  }
 
   // O atendimento vem da URL e o resto do corpo: aqui os dois viram um
   // único NewMedicationRequest, campo a campo.

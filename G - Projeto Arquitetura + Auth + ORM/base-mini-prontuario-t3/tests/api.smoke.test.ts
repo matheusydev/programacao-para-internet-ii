@@ -14,15 +14,16 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
-import { startServer, jsonRequest, randomCns } from "./helpers";
+import { startServer, professionalApi, randomCns } from "./helpers";
 
 let base = "";
 let server: Server;
-let api: ReturnType<typeof jsonRequest>;
+let api: (path: string, options?: RequestInit) => Promise<Response>;
+let token = "";
 
 before(async () => {
   ({ base, server } = await startServer());
-  api = jsonRequest(base);
+  ({ api, token } = await professionalApi(base));
 });
 
 after(() => server.close());
@@ -103,13 +104,20 @@ test("Medications: lista e criação aninhadas no encounter -> 200/201; encounte
   const list = await api("/api/encounters/1/medications");
   assert.equal(list.status, 200);
 
-  const created = await api("/api/encounters/1/medications", {
+  const encounterResponse = await api("/api/patients/1/encounters", {
+    method: "POST",
+    body: JSON.stringify({ startedAt: "2026-09-01T10:30", chiefComplaint: "Atendimento para prescrição" }),
+  });
+  assert.equal(encounterResponse.status, 201);
+  const encounter = (await encounterResponse.json()) as { id: number };
+
+  const created = await api(`/api/encounters/${encounter.id}/medications`, {
     method: "POST",
     body: JSON.stringify({ medication: "Paracetamol 750mg", dosage: "1 comprimido de 8/8h por 2 dias" }),
   });
   assert.equal(created.status, 201);
   const med = (await created.json()) as { encounterId: number };
-  assert.equal(med.encounterId, 1);
+  assert.equal(med.encounterId, encounter.id);
 
   const ghost = await api("/api/encounters/999999/medications");
   assert.equal(ghost.status, 404);
@@ -130,19 +138,31 @@ test("Upload: PNG pequeno -> 200 com photoUrl; sem arquivo -> 422", async () => 
   const form = new FormData();
   form.append("photo", new Blob([png], { type: "image/png" }), "pixel.png");
 
-  const ok = await fetch(`${base}/api/patients/2/photo`, { method: "POST", body: form });
+  const ok = await fetch(`${base}/api/patients/2/photo`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
   assert.equal(ok.status, 200);
   const patient = (await ok.json()) as { photoUrl: string };
   assert.match(patient.photoUrl, /^\/uploads\/.+\.png$/);
   assert.ok(!patient.photoUrl.includes("pixel"), "nome do cliente não pode ser reaproveitado");
 
-  const empty = await fetch(`${base}/api/patients/2/photo`, { method: "POST", body: new FormData() });
+  const empty = await fetch(`${base}/api/patients/2/photo`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: new FormData(),
+  });
   assert.equal(empty.status, 422);
 });
 
 test("Upload: mimetype proibido -> 422 mesmo com extensão .jpg (filtro por conteúdo declarado)", async () => {
   const form = new FormData();
   form.append("photo", new Blob(["não sou uma imagem"], { type: "text/plain" }), "disfarce.jpg");
-  const res = await fetch(`${base}/api/patients/2/photo`, { method: "POST", body: form });
+  const res = await fetch(`${base}/api/patients/2/photo`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
   assert.equal(res.status, 422);
 });

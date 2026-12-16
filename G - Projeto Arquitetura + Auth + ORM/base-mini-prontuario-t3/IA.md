@@ -52,3 +52,78 @@
     o `repo()` falha com mensagem clara.
   - Mantive de propósito a violação do `encounters.controller` e o
     `getEncounterById` síncrono: pertencem ao ARQ-4/5 e ao ARQ-2.
+  
+## Tarefa: ORM-4/5 + AUTH-1..8 · rota agente
+
+- **Goal:** concluir a troca do adapter para Prisma e implementar identidade,
+  autorização por papel e a regra de autoria da prescrição.
+- **Context:** `AGENTS.md`, `INVARIANTES.md`, README, roteiro em
+  `docs/code_review.md` e os testes existentes.
+- **Constraints:** sem bibliotecas novas; sem tocar em `public/`,
+  `database/schema.sql`, `gate.sh` ou na migration `0_init`; migration nova
+  gerada pelo Prisma; erros pelo `errorHandler`; manter respostas sem o id
+  interno de autoria do atendimento.
+- **Done when:** `npm run gate` verde e a suíte AUTH com 7 testes verdes,
+  sem SKIP. Cumprido na execução abaixo, feita pelo humano em 15/12/2026.
+- **Plano editado?** Aprovado pelo humano antes das alterações; trilhas em
+  ordem ARQ → ORM → AUTH.
+- **Decisões:** `professional_id` é anulável para preservar atendimentos
+  antigos sem autor; exclusão de usuário usa `SET NULL`; o service compara
+  o autor gravado com o id autenticado; o controller/service omitem
+  `professionalId` das respostas públicas. Corrigi também a sonda dos
+  testes de ataque: `authPronta` era lido ao declarar os testes, antes do
+  hook `before`; agora cada teste decide se pula somente ao começar.
+- **Evidência de migration (saída real):** `npx prisma migrate dev --name
+  create_users_and_encounter_owner` aplicou
+  `20261215195537_create_users_and_encounter_owner`; o Prisma informou que
+  o banco ficou sincronizado com o schema e gerou o client v6.19.3.
+- **Evidência do gate (saída real reportada pelo humano):**
+
+  ```text
+  ▶ 1/4 Tipos (tsc --noEmit)
+  ✔ tipos ok
+  ▶ 2/4 Arquitetura (dependency-cruiser)
+  ✔ no dependency violations found (47 modules, 104 dependencies cruised)
+  ✔ regras de dependência respeitadas
+  ▶ 3/4 Testes de API
+  ✔ GET /api/health responde 200 ok
+  ✔ GET /api/patients devolve lista em camelCase
+  ✔ GET /api/patients/:id inexistente -> 404 no contrato de erro
+  ✔ POST /api/patients válido -> 201 com id gerado
+  ✔ POST /api/patients inválido -> 400 com details por campo (Zod)
+  ✔ POST /api/patients com CNS duplicado -> 409 (invariante N1)
+  ✔ Encounters: lista do seed e criação -> 200/201; paciente fantasma -> 404
+  ✔ Medications: lista e criação aninhadas no encounter -> 200/201; encounter fantasma -> 404
+  ✔ Upload: PNG pequeno -> 200 com photoUrl; sem arquivo -> 422
+  ✔ Upload: mimetype proibido -> 422 mesmo com extensão .jpg
+  ✔ setup: register dos dois papéis funciona (201 ou 409 se já existem)
+  ✔ ATAQUE 1 — sem token: POST encounter -> 401
+  ✔ ATAQUE 2 — token ADULTERADO: assinatura invalida -> 401
+  ✔ ATAQUE 3 — papel errado: recepcao tenta prescrever -> 403
+  ✔ ATAQUE 4 — recepcao consegue o que a matriz permite: criar paciente -> 201
+  ✔ ATAQUE 5 — login com senha errada -> 401 sem revelar qual campo errou
+  ✔ ATAQUE 6 — profissional B não prescreve no atendimento do profissional A -> 403
+  ℹ tests 17
+  ℹ pass 17
+  ℹ fail 0
+  ℹ skipped 0
+  ✔ testes verdes
+  ▶ 4/4 Segredos no repositório (gitleaks)
+  INF 129 commits scanned.
+  INF scanned ~3648597 bytes (3.65 MB) in 6.36s
+  INF no leaks found
+  ✔ nenhum segredo detectado
+  GATE VERDE ✔ — pronto para PR
+  ```
+- **Revisão adversarial:** feita com contexto separado, usando
+  `docs/code_review.md` e `INVARIANTES.md`.
+- **Triagem:**
+  - **Aceito como limitação deste protótipo acadêmico:** o registro público permite criar
+    uma conta com papel `admin` (`src/routes/auth.routes.ts`,
+    `src/validation/auth.schemas.ts` e `src/services/auth.service.ts`). Isso
+    permite que qualquer pessoa obtenha privilégios administrativos. A
+    atividade pede os três papéis no contrato de registro. O humano decidiu
+    manter o contrato como está e registrar o risco como limitação acadêmica;
+    não se deve reutilizar este cadastro público de admin em produção.
+  - **Recusados:** nenhum achado foi recusado.
+  - **ARQ e ORM:** nenhum defeito concreto encontrado nesta revisão.

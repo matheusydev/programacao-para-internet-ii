@@ -66,6 +66,18 @@ export class PayloadTooLargeError extends HttpError {
      403 Forbidden     -> "sei quem você é, e você NÃO PODE"
                           (papel sem permissão para esta porta)
 
-   Crie aqui `UnauthorizedError` (401) e `ForbiddenError` (403),
-   seguindo exatamente o padrão das classes acima.
+   `UnauthorizedError` (401) e `ForbiddenError` (403) seguem o
+   padrão das classes acima.
    ------------------------------------------------------------ */
+
+export class UnauthorizedError extends HttpError {
+  constructor(message: string) {
+    super(401, message);
+  }
+}
+
+export class ForbiddenError extends HttpError {
+  constructor(message: string) {
+    super(403, message);
+  }
+}

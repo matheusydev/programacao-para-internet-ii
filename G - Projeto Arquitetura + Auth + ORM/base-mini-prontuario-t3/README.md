@@ -117,6 +117,31 @@ por migration.
 > profissional não prescreve no atendimento de outro. Middleware nenhum
 > resolve isso sozinho. (`tests/auth.attacks.test.ts`, ATAQUE 6.)
 
+### Por que o login não valida o tamanho mínimo da senha?
+
+O tamanho mínimo é uma regra para criar uma senha nova no registro. No
+login, qualquer senha não vazia deve chegar à verificação de credenciais.
+Assim, e-mail inexistente e senha incorreta recebem a mesma resposta
+genérica `401`. Rejeitar uma senha curta com `400` criaria uma resposta
+diferente antes da verificação e revelaria a política de senha pelo
+comportamento da API.
+
+## Estado da implementação
+
+As trilhas ARQ e ORM estão implementadas no código: os serviços usam as
+interfaces de repository, os adapters Prisma ficam atrás delas e a regra
+de arquitetura limita o acesso ao driver. A trilha AUTH inclui agora a
+migration de usuários e autoria de atendimentos, autenticação JWT e
+restrições de acesso por papel e por autoria.
+
+O humano executou `npm run gate`: tipos e arquitetura passaram, os 17 testes
+passaram sem SKIP, e o Gitleaks não encontrou vazamentos. A saída reportada
+e a triagem da revisão adversarial estão registradas em `IA.md`. A revisão
+apontou que o registro público permite criar contas `admin`. Por decisão do
+humano, isso permanece como limitação deste protótipo acadêmico para cumprir
+o contrato da atividade; essa configuração não deve ser reutilizada em
+produção.
+
 ## Escopo fechado de bibliotecas
 
 `express` · `better-sqlite3` · `zod` · `multer` · `prisma`/`@prisma/client`
