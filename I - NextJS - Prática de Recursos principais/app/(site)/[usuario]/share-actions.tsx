@@ -40,13 +40,13 @@ export function ShareActions({ username }: { username: string }) {
 
   return (
     <div className="flex flex-wrap gap-3">
-      <button className="rounded-full bg-violet-700 px-5 py-3 font-semibold text-white hover:bg-violet-800" onClick={copyLink} type="button">
+      <button className="rounded-full bg-accent px-5 py-3 font-semibold text-black hover:bg-accent/85" onClick={copyLink} type="button">
         <span aria-live="polite">
           {status === "copied" ? "Link copiado ✓" : status === "error" ? "Não foi possível copiar" : "Copiar link"}
         </span>
       </button>
       {canShare && (
-        <button className="rounded-full border border-zinc-300 px-5 py-3 font-semibold hover:bg-zinc-100" onClick={share} type="button">
+        <button className="rounded-full border border-white/20 px-5 py-3 font-semibold hover:bg-white/10" onClick={share} type="button">
           Compartilhar…
         </button>
       )}

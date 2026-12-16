@@ -140,20 +140,20 @@ export function StoryProgress({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="sticky top-0 z-20 flex items-center gap-3 bg-white/90 px-3 py-3 backdrop-blur">
+      <div className="sticky top-0 z-20 flex items-center gap-3 bg-background/90 px-3 py-3 backdrop-blur">
         <div className="flex flex-1 gap-1" role="group" aria-label={`Tela ${activeIndex + 1} de ${total}`}>
           {stories.map((story, index) => (
             <button
               key={story.slug}
               type="button"
-              className="flex h-6 flex-1 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+              className="flex h-6 flex-1 items-center"
               aria-label={`Ir para a tela ${index + 1}`}
               aria-current={index === activeIndex ? "step" : undefined}
               onClick={() => goToStory(index)}
             >
-              <span className="h-1 w-full overflow-hidden rounded-full bg-zinc-200">
+              <span className="h-1 w-full overflow-hidden rounded-full bg-white/20">
                 <span
-                  className="block h-full rounded-full bg-violet-700"
+                  className="block h-full rounded-full bg-accent"
                   style={{ width: index < activeIndex ? "100%" : index === activeIndex ? `${progress}%` : "0%" }}
                 />
               </span>
@@ -164,14 +164,20 @@ export function StoryProgress({ children }: { children: ReactNode }) {
         <button
           type="button"
           aria-pressed={isPaused}
-          className="w-24 rounded-full border border-zinc-300 py-1 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+          className="w-24 rounded-full border border-white/20 py-1 text-sm font-medium hover:bg-white/10"
           onClick={() => setIsPaused((paused) => !paused)}
         >
           {isPaused ? "Continuar" : "Pausar"}
         </button>
       </div>
-      <div className="cursor-pointer" onClick={handleStageClick}>{children}</div>
-      <p className="px-6 pb-8 text-center text-sm text-zinc-500">
+      <div
+        className="story-stage mx-3 flex min-h-[72svh] cursor-pointer flex-col rounded-[2rem]"
+        data-story={activeIndex}
+        onClick={handleStageClick}
+      >
+        {children}
+      </div>
+      <p className="px-6 py-5 text-center text-sm text-zinc-400">
         Toque à direita para avançar e à esquerda para voltar · ← → no teclado · espaço pausa
       </p>
     </>

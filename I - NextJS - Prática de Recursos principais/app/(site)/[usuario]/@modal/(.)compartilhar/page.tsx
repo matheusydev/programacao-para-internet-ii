@@ -31,7 +31,7 @@ async function ShareModalDetails({ params }: Pick<ShareModalProps, "params">) {
         <ShareActions username={wrapped.data.username} />
         {/* <a> comum: a navegação completa não é interceptada. Um <Link> para esta mesma URL cairia
             de novo no modal. */}
-        <a className="inline-block font-semibold text-violet-700 hover:text-violet-900" href={`/${encodeURIComponent(usuario)}/compartilhar`}>Abrir página completa →</a>
+        <a className="inline-block font-semibold text-accent hover:underline" href={`/${encodeURIComponent(usuario)}/compartilhar`}>Abrir página completa →</a>
       </div>
     </>
   );

@@ -17,7 +17,7 @@ export function HomeForm({ username }: { username?: string }) {
         ) : (
           <input
             autoComplete="off"
-            className="min-w-0 flex-1 rounded-full border border-zinc-300 bg-white px-5 py-3 outline-none focus:border-violet-700 focus:ring-2 focus:ring-violet-200"
+            className="min-w-0 flex-1 rounded-full border border-white/20 bg-white/5 px-5 py-3 placeholder:text-zinc-400"
             id="github-username"
             name="username"
             pattern="[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}"
@@ -26,11 +26,11 @@ export function HomeForm({ username }: { username?: string }) {
             type="text"
           />
         )}
-        <button className="rounded-full bg-violet-700 px-6 py-3 font-semibold text-white hover:bg-violet-800 disabled:cursor-wait disabled:opacity-60" disabled={pending} type="submit">
+        <button className="rounded-full bg-accent px-6 py-3 font-semibold text-black hover:bg-accent/85 disabled:cursor-wait disabled:opacity-60" disabled={pending} type="submit">
           {pending ? "Gerando…" : username ? `Gerar o Wrapped de ${username}` : "Gerar Wrapped"}
         </button>
       </div>
-      <p aria-live="polite" className={`mt-3 text-sm ${state.status === "error" ? "text-rose-700" : "text-zinc-600"}`}>
+      <p aria-live="polite" className={`mt-3 text-sm ${state.status === "error" ? "text-rose-400" : "text-zinc-400"}`}>
         {state.message || "As métricas são buscadas no GitHub e salvas para compartilhar."}
       </p>
     </form>

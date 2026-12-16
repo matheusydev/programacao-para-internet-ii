@@ -30,6 +30,8 @@ O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `
 
 O player avança a cada seis segundos. Clicar no terço esquerdo da tela volta, e no resto avança; as teclas ←/→ e os segmentos da barra também trocam de tela. O botão “Pausar” ou a tecla espaço param o avanço, que também para enquanto a aba está escondida, e a barra retoma de onde parou. O tempo e a ordem das telas ficam em `lib/stories.ts`.
 
+O app usa um tema escuro único, definido em `app/globals.css`, que não depende do modo claro ou escuro do sistema. Cada tela tem a própria cor: o player grava o índice em `data-story`, e o CSS troca `--story-bg` e `--story-fg`. Como a área da tela não remonta, a cor muda com uma transição de 400 ms, desligada com `prefers-reduced-motion`.
+
 As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `retry()`.
 
 O GitHub devolve as datas dos eventos em UTC e não informa o fuso da pessoa, então `lib/metrics.ts` converte dia e hora para o horário de Brasília (`America/Sao_Paulo`) com `Intl.DateTimeFormat`. A API de eventos só cobre os últimos 30 dias, com no máximo 300 eventos, e a tela Ritmo avisa isso. Wrappeds gerados antes dessa mudança continuam abrindo, com “fuso UTC” e sem gráfico, até serem atualizados.
@@ -43,7 +45,7 @@ As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wra
 | # | Recurso do Next.js | Arquivo(s) |
 | --- | --- | --- |
 | 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/(stories)/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx`; `[usuario]/@modal/page.tsx` e `[usuario]/@modal/[...catchAll]/page.tsx` (limpam o slot ao sair do modal) |
-| 2 | Sistema de Layouts | `app/layout.tsx`, `(site)/layout.tsx`, `[usuario]/(stories)/layout.tsx` |
+| 2 | Sistema de Layouts | `app/layout.tsx` (fonte Geist com `next/font` e tema), `(site)/layout.tsx`, `[usuario]/(stories)/layout.tsx` |
 | 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` (clique na tela, setas do teclado e avanço automático) e em `[usuario]/modal-shell.tsx` (`router.back()`) |
 | 4 | Loading e Streaming | `[usuario]/(stories)/[tela]/loading.tsx`, `(site)/page.tsx`, `ranking/page.tsx` |
 | 5 | Tratamento de Erros | `[usuario]/page.tsx` (confere o usuário no GitHub), `[usuario]/not-found.tsx`, `[usuario]/error.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |

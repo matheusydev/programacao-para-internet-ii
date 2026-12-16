@@ -5,10 +5,10 @@
 export default function WrappedCoverLoading() {
   return (
     <main className="mx-auto flex min-h-[75vh] w-full max-w-3xl flex-col items-center justify-center gap-6 px-6 py-16" aria-busy="true" aria-label="Carregando retrospectiva">
-      <div className="size-28 animate-pulse rounded-full bg-zinc-200" />
-      <div className="h-5 w-64 max-w-full animate-pulse rounded bg-violet-100" />
-      <div className="h-12 w-full max-w-lg animate-pulse rounded bg-zinc-200" />
-      <div className="h-12 w-36 animate-pulse rounded-full bg-zinc-100" />
+      <div className="size-28 animate-pulse rounded-full bg-white/15" />
+      <div className="h-5 w-64 max-w-full animate-pulse rounded bg-white/10" />
+      <div className="h-12 w-full max-w-lg animate-pulse rounded bg-white/15" />
+      <div className="h-12 w-36 animate-pulse rounded-full bg-white/10" />
     </main>
   );
 }

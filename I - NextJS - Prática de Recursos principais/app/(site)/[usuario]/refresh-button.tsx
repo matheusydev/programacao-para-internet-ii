@@ -10,10 +10,10 @@ export function RefreshButton({ username }: { username: string }) {
   return (
     <form action={formAction} className="flex flex-col items-center gap-2">
       <input type="hidden" name="username" value={username} />
-      <button className="rounded-full border border-zinc-300 px-6 py-3 font-semibold hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-60" disabled={pending} type="submit">
+      <button className="rounded-full border border-white/20 px-6 py-3 font-semibold hover:bg-white/10 disabled:cursor-wait disabled:opacity-60" disabled={pending} type="submit">
         {pending ? "Atualizando…" : "Atualizar dados"}
       </button>
-      {state.message && <p aria-live="polite" className={`text-sm ${state.status === "error" ? "text-rose-700" : "text-zinc-600"}`}>{state.message}</p>}
+      {state.message && <p aria-live="polite" className={`text-sm ${state.status === "error" ? "text-rose-400" : "text-zinc-400"}`}>{state.message}</p>}
     </form>
   );
 }

@@ -42,7 +42,7 @@ export function ModalShell({ title, children }: { title: string; children: React
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-6"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 sm:p-6"
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -51,14 +51,14 @@ export function ModalShell({ title, children }: { title: string; children: React
       <section
         aria-labelledby="modal-title"
         aria-modal="true"
-        className="w-full max-w-lg rounded-3xl bg-white p-8 text-zinc-900 shadow-2xl outline-none"
+        className="w-full max-w-lg rounded-3xl border border-white/10 bg-zinc-900 p-6 text-foreground shadow-2xl sm:p-8 outline-none"
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}
       >
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h1 id="modal-title" className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-700">{title}</h1>
-          <button aria-label="Fechar" className="grid size-10 place-items-center rounded-full border border-zinc-300 text-xl hover:bg-zinc-100" onClick={close} type="button">×</button>
+          <h1 id="modal-title" className="text-sm font-semibold uppercase tracking-[0.25em] text-accent">{title}</h1>
+          <button aria-label="Fechar" className="grid size-10 place-items-center rounded-full border border-white/20 text-xl hover:bg-white/10" onClick={close} type="button">×</button>
         </div>
         {children}
       </section>

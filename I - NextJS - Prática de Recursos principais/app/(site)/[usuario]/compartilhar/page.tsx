@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isValidUsername } from "@/lib/validation";
 import { getReactionCounts, getWrapped } from "@/lib/wrapped";
+import { ShareActions } from "../share-actions";
 import { SummaryCard, SummaryCardSkeleton } from "../summary-card";
 
 type SharePageProps = PageProps<"/[usuario]/compartilhar">;
@@ -10,7 +11,7 @@ type SharePageProps = PageProps<"/[usuario]/compartilhar">;
 export default function SharePage({ params }: SharePageProps) {
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-700">Compartilhar</p>
+      <p className="text-sm font-semibold uppercase tracking-[0.25em] text-accent">Compartilhar</p>
       <Suspense fallback={<ShareDetailsFallback />}>
         <ShareDetails params={params} />
       </Suspense>
@@ -32,7 +33,10 @@ async function ShareDetails({ params }: Pick<SharePageProps, "params">) {
     <>
       <h1 className="mb-8 mt-3 text-4xl font-bold tracking-tight">Wrapped de {wrapped.data.profile.name ?? wrapped.data.username}</h1>
       <SummaryCard wrapped={wrapped} reactions={reactions} />
-      <Link className="mt-8 inline-block rounded-full bg-violet-700 px-6 py-3 font-semibold text-white hover:bg-violet-800" href={`/${encodeURIComponent(usuario)}`}>Voltar ao Wrapped</Link>
+      <div className="mt-8">
+        <ShareActions username={wrapped.data.username} />
+      </div>
+      <Link className="mt-6 inline-block font-semibold text-accent hover:underline" href={`/${encodeURIComponent(usuario)}`}>Voltar ao Wrapped →</Link>
     </>
   );
 }
@@ -40,7 +44,7 @@ async function ShareDetails({ params }: Pick<SharePageProps, "params">) {
 function ShareDetailsFallback() {
   return (
     <>
-      <div className="mb-8 mt-3 h-10 w-3/4 animate-pulse rounded bg-zinc-200" />
+      <div className="mb-8 mt-3 h-10 w-3/4 animate-pulse rounded bg-white/15" />
       <SummaryCardSkeleton />
     </>
   );
