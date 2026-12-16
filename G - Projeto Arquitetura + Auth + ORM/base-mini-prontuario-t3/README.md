@@ -128,6 +128,12 @@ comportamento da API.
 
 ## Estado da implementação
 
+**Entrega da atividade:** trilhas obrigatórias ARQ, ORM e AUTH implementadas.
+O Nível 3 avançado é opcional e não faz parte desta entrega. O roteiro manual
+em `requests.http` cobre também a verificação de token expirado (A7), executada
+manualmente: após configurar `JWT_EXPIRES_IN=5s` e aguardar seis segundos, a
+API respondeu `401` com a mensagem genérica de autenticação necessária.
+
 As trilhas ARQ e ORM estão implementadas no código: os serviços usam as
 interfaces de repository, os adapters Prisma ficam atrás delas e a regra
 de arquitetura limita o acesso ao driver. A trilha AUTH inclui agora a
