@@ -8,7 +8,7 @@ export async function POST(
   const { usuario } = await params;
 
   try {
-    const wrapped = await getWrapped(usuario, new Date().getFullYear());
+    const wrapped = await getWrapped(usuario);
     if (!wrapped) return Response.json({ error: "Wrapped não encontrado." }, { status: 404 });
 
     await recordView(wrapped.id);

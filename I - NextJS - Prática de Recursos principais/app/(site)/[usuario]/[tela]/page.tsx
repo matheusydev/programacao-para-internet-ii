@@ -20,8 +20,7 @@ export default async function StoryPage({
 
   if (!titulo) notFound();
 
-  const year = new Date().getFullYear();
-  const wrapped = await getWrapped(usuario, year);
+  const wrapped = await getWrapped(usuario);
   if (!wrapped) notFound();
   const metrics = wrapped.data;
   const reactionCounts = tela === "resumo" ? await getReactionCounts(wrapped.id) : null;
@@ -74,7 +73,7 @@ export default async function StoryPage({
   } else {
     storyContent = (
       <article className="mt-8 rounded-3xl border border-violet-200 bg-violet-50 p-7">
-        <h2 className="text-2xl font-bold">{metrics.profile.name ?? metrics.username} em {year}</h2>
+        <h2 className="text-2xl font-bold">{metrics.profile.name ?? metrics.username} em {wrapped.year}</h2>
         <p className="mt-3 text-zinc-700">{metrics.totals.publicRepositories} repositórios públicos, {metrics.totals.followers} seguidores e {metrics.totals.stars} estrelas.</p>
         <p className="mt-2 text-zinc-700">Linguagem mais usada: {metrics.languages[0]?.name ?? "sem dados"}.</p>
         <Link className="mt-6 inline-block rounded-full bg-violet-700 px-5 py-3 font-semibold text-white hover:bg-violet-800" href={`/${encodeURIComponent(usuario)}/compartilhar`}>Compartilhar resumo</Link>
@@ -85,7 +84,7 @@ export default async function StoryPage({
 
   return (
     <main className="mx-auto flex min-h-[75vh] w-full max-w-3xl flex-col justify-center px-6 py-16">
-      <p className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-700">{metrics.username} · GitHub Wrapped {year}</p>
+      <p className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-700">{metrics.username} · GitHub Wrapped {wrapped.year}</p>
       <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{titulo}</h1>
       {storyContent}
       <nav aria-label="Telas da retrospectiva" className="mt-10 flex flex-wrap gap-3">

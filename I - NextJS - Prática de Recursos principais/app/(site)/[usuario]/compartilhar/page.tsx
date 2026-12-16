@@ -19,8 +19,7 @@ export default function SharePage({ params }: SharePageProps) {
 // Lê `params` dentro do <Suspense> para não bloquear a pré-renderização da página.
 async function ShareDetails({ params }: Pick<SharePageProps, "params">) {
   const { usuario } = await params;
-  const year = new Date().getFullYear();
-  const wrapped = await getWrapped(usuario, year);
+  const wrapped = await getWrapped(usuario);
   if (!wrapped) notFound();
   const metrics = wrapped.data;
   const reactions = await getReactionCounts(wrapped.id);
@@ -28,7 +27,7 @@ async function ShareDetails({ params }: Pick<SharePageProps, "params">) {
   return (
     <>
       <h1 className="mt-3 text-4xl font-bold tracking-tight">Wrapped de {metrics.profile.name ?? metrics.username}</h1>
-      <p className="mt-4 text-zinc-600">GitHub Wrapped {year}: {metrics.totals.publicRepositories} repositórios públicos, {metrics.totals.followers} seguidores e {metrics.totals.stars} estrelas.</p>
+      <p className="mt-4 text-zinc-600">GitHub Wrapped {wrapped.year}: {metrics.totals.publicRepositories} repositórios públicos, {metrics.totals.followers} seguidores e {metrics.totals.stars} estrelas.</p>
       <p className="mt-2 text-zinc-600">Linguagem em destaque: {metrics.languages[0]?.name ?? "sem dados"}. Repositório em destaque: {metrics.featuredRepository?.name ?? "sem dados"}.</p>
       <p className="mt-3 text-sm text-zinc-600">🔥 {reactions.fogo} · 👏 {reactions.palmas} · 🤯 {reactions.uau}</p>
       <Link className="mt-8 inline-block rounded-full bg-violet-700 px-6 py-3 font-semibold text-white hover:bg-violet-800" href={`/${encodeURIComponent(usuario)}`}>Voltar ao Wrapped</Link>

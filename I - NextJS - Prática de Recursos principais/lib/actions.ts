@@ -73,7 +73,7 @@ export async function reagir(previousState: ActionState, formData: FormData): Pr
   }
 
   try {
-    const wrapped = await getWrapped(username, new Date().getFullYear());
+    const wrapped = await getWrapped(username);
     if (!wrapped) return { status: "error", message: "Wrapped não encontrado." };
     await insertReaction(wrapped.id, kind);
     updateTag(`wrapped-${wrapped.username}`);

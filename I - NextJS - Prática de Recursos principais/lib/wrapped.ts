@@ -5,7 +5,10 @@ import type { ReactionCounts, ReactionKind, RankingRow, WrappedMetrics, WrappedR
 
 const reactionKinds: ReactionKind[] = ["fogo", "palmas", "uau"];
 
-export async function getWrapped(username: string, year: number): Promise<WrappedRow | null> {
+// Busca o Wrapped mais recente do usuário, e não o do ano do relógio: assim os links continuam
+// funcionando depois da virada do ano, e as páginas não precisam chamar new Date(), um valor
+// instável que o Cache Components não consegue pré-renderizar.
+export async function getWrapped(username: string): Promise<WrappedRow | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(`wrapped-${username.toLowerCase()}`);
@@ -14,7 +17,8 @@ export async function getWrapped(username: string, year: number): Promise<Wrappe
     .from("wrapped")
     .select("id, username, year, data, views, created_at, updated_at")
     .eq("username", username.toLowerCase())
-    .eq("year", year)
+    .order("year", { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   if (error) throw new Error(`Supabase wrapped lookup failed: ${error.message}`);
