@@ -1,6 +1,6 @@
 # GitHub Wrapped
 
-**App publicado:** _adicione aqui a URL da Vercel_
+**App publicado:** https://github-wrapped-jet.vercel.app/
 
 Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usuários do GitHub. O desenvolvimento segue as etapas de aprendizagem descritas em [PLANO.md](PLANO.md).
 
