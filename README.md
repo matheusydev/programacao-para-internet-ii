@@ -148,8 +148,8 @@ Projeto Next.js (I):
 | `npm run arch` | G | Valida as regras de arquitetura com dependency-cruiser |
 | `npm run test` | G | Executa os testes de API e de ataques de autenticação |
 | `npm run gate` | G | Executa tipos, arquitetura, testes e verificação de segredos em sequência |
-| `npm run build` | H | Verifica os tipos e gera a build de produção |
-| `npm run lint` | H | Executa a análise estática do código |
+| `npm run build` | H, I | Verifica os tipos e gera a build de produção |
+| `npm run lint` | H, I | Executa a análise estática do código |
 
 Instruções específicas, como variáveis de ambiente e roteiros de cada atividade, estão descritas no README de cada projeto.
 

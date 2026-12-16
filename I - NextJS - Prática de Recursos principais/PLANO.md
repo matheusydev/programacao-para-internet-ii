@@ -52,3 +52,9 @@ Preencher ao concluir cada etapa, com poucas linhas explicando o recurso e por q
 | 8. Cache | A consulta do GitHub é agrupada em uma função cacheável com validade de horas e tag por usuário. O Wrapped segue a mesma validade e tag; o Ranking tem validade de minutos. `updateTag` será chamado nas Server Actions após as gravações. |
 | 9. Server Actions | `gerarWrapped` valida o usuário, consulta GitHub, salva e redireciona. `reagir` valida e persiste uma das três reações; `useActionState` apresenta mensagens e estado pendente. Atualizar também invalida o cache GitHub antes de consultar novamente. |
 | 10. API Routes | Route Handlers recebem `params` assíncronos no Next.js 16. O GET devolve os dados persistidos e as reações; o POST atualiza o contador via RPC SQL e invalida o ranking. |
+
+## Correções da revisão final
+
+| Etapa | Problema | O que aprendi |
+| --- | --- | --- |
+| 2. Build com Cache Components | O `npm run build` falhava porque a capa, a página de compartilhar e o layout do player liam `params` fora de um `<Suspense>`. | Com Cache Components, `params` só existe na requisição, então quem o lê precisa ficar dentro de um `<Suspense>` ou abaixo de um `loading.tsx`. O `loading.tsx` não cobre o layout do próprio segmento, por isso o limite do player fica em `[usuario]`. O `npm run dev` ainda avisa sobre o `new Date()` usado para buscar o Wrapped do ano atual; o aviso foi identificado e fica para a etapa 3. |
