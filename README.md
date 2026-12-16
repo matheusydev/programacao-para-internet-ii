@@ -39,7 +39,7 @@ Cada atividade é um projeto independente, com suas próprias dependências e se
 | [G - Arquitetura, Autenticação e ORM](G%20-%20Projeto%20Arquitetura%20%2B%20Auth%20%2B%20ORM/base-mini-prontuario-t3) | Projeto | Versão mais completa do Mini-Prontuário: camada Repository, migração de better-sqlite3 para Prisma, autenticação com argon2 e JWT, matriz de permissões por papel e testes automatizados de API e de ataques. |
 | [H - Thinking in React](H%20-%20Reposi%C3%A7%C3%A3o%20-%20Thinking%20in%20React/produtos-web) | Projeto | Implementação do exemplo *Thinking in React* da documentação oficial: tabela de produtos com busca e filtro de estoque, em React, TypeScript e CSS Modules. |
 | [H - Thinking in React (Guilherme)](H%20-%20Reposi%C3%A7%C3%A3o%20-%20Thinking%20in%20React%28Guilherme%29/produtos-web) | Projeto | Implementação do mesmo exercício desenvolvida por outro integrante da equipe. |
-| [I - GitHub Wrapped](I%20-%20NextJS%20-%20Pr%C3%A1tica%20de%20Recursos%20principais) | Projeto | Retrospectiva da atividade pública de usuários do GitHub em formato de histórias, com ranking, reações e compartilhamento. Pratica os principais recursos do Next.js 16, com persistência no Supabase. |
+| [I - GitHub Wrapped](I-NextJS-Pratica-de-Recursos-principais) | Projeto | Retrospectiva da atividade pública de usuários do GitHub em formato de histórias, com ranking, reações e compartilhamento. Pratica os principais recursos do Next.js 16, com persistência no Supabase. |
 
 Os materiais das pastas E e F são de autoria de terceiros e foram incluídos como referência de estudo. A autoria de cada um está indicada em seu próprio README.
 
@@ -174,7 +174,7 @@ programacao-para-internet-ii/
 │   └── produtos-web/                    # Tabela de produtos em React
 ├── H - Reposição - Thinking in React(Guilherme)/
 │   └── produtos-web/                    # Tabela de produtos em React
-└── I - NextJS - Prática de Recursos principais/  # GitHub Wrapped em Next.js e Supabase
+└── I-NextJS-Pratica-de-Recursos-principais/  # GitHub Wrapped em Next.js e Supabase
 ```
 
 ### Organização interna dos projetos de backend

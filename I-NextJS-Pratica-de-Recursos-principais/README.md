@@ -139,7 +139,7 @@ As três são lidas só no servidor. Nunca use o prefixo `NEXT_PUBLIC_` nelas, p
 ## Deploy na Vercel
 
 1. Importe o repositório na Vercel.
-2. Em **Root Directory**, escolha `I - NextJS - Prática de Recursos principais`.
+2. Em **Root Directory**, escolha `I-NextJS-Pratica-de-Recursos-principais`.
 3. Cadastre as três variáveis de ambiente da tabela acima antes do primeiro deploy.
 
 O build precisa das variáveis do Supabase e do banco já criado com o `supabase/schema.sql`: a Home e o Ranking são pré-renderizados com dados do banco. Sem isso, o build falha.
