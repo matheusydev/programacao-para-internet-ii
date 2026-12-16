@@ -1,12 +1,15 @@
 import "server-only";
 import type { WrappedMetrics } from "./types";
-import { fetchGithubSource } from "./github";
+import { fetchGithubSource, GithubApiError } from "./github";
 
 const weekdays = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const timeSlots = ["madrugada (00h–05h)", "manhã (06h–11h)", "tarde (12h–17h)", "noite (18h–23h)"];
 
 export async function generateWrappedMetrics(username: string, year: number): Promise<WrappedMetrics> {
-  const { profile, repositories, events } = await fetchGithubSource(username);
+  const result = await fetchGithubSource(username);
+  // Lançado fora da função cacheada, o erro mantém a classe e o status até as Server Actions.
+  if (!result.ok) throw new GithubApiError("GitHub API request failed", result.status);
+  const { profile, repositories, events } = result.data;
 
   const languageCounts = new Map<string, number>();
   for (const repository of repositories) {

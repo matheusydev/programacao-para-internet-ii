@@ -28,6 +28,16 @@ export class GithubApiError extends Error {
   }
 }
 
+// Um erro lançado dentro de "use cache" chega a quem chamou sem a classe e sem o status. Por isso
+// as falhas esperadas (usuário inexistente, limite da API) voltam como valor, que é serializável.
+export type GithubResult<T> = { ok: true; data: T } | { ok: false; status: number };
+
+type GithubSource = {
+  profile: GithubProfile;
+  repositories: GithubRepository[];
+  events: GithubEvent[];
+};
+
 async function githubGet<T>(path: string): Promise<T> {
   const headers = new Headers({
     Accept: "application/vnd.github+json",
@@ -68,15 +78,22 @@ async function fetchRecentEvents(username: string): Promise<GithubEvent[]> {
   return batches.flat().slice(0, 300);
 }
 
-export async function fetchGithubSource(username: string) {
+export async function fetchGithubSource(username: string): Promise<GithubResult<GithubSource>> {
   "use cache";
-  cacheLife("hours");
   cacheTag(`github-${username.toLowerCase()}`);
 
-  const profile = await githubGet<GithubProfile>(`/users/${encodeURIComponent(username)}`);
-  const [repositories, events] = await Promise.all([
-    fetchRepositories(profile.login),
-    fetchRecentEvents(profile.login),
-  ]);
-  return { profile, repositories, events };
+  try {
+    const profile = await githubGet<GithubProfile>(`/users/${encodeURIComponent(username)}`);
+    const [repositories, events] = await Promise.all([
+      fetchRepositories(profile.login),
+      fetchRecentEvents(profile.login),
+    ]);
+    cacheLife("hours");
+    return { ok: true, data: { profile, repositories, events } };
+  } catch (error) {
+    if (!(error instanceof GithubApiError)) throw error;
+    // Validade curta para não prender uma falha ou um limite da API no cache por horas.
+    cacheLife("seconds");
+    return { ok: false, status: error.status };
+  }
 }

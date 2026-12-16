@@ -29,7 +29,7 @@ O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `
 
 O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ voltam ou avançam uma tela; o tempo e a ordem das telas ficam em `lib/stories.ts`.
 
-As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `reset()`.
+As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `retry()`.
 
 As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wrappeds usam `wrapped-{usuario}`; o Ranking usa `wrapped-ranking` com `cacheLife("minutes")`. As Server Actions invalidam essas tags ao salvar dados.
 

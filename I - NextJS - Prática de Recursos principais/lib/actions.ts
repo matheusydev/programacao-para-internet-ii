@@ -32,16 +32,19 @@ export async function gerarWrapped(_previousState: ActionState, formData: FormDa
   }
 
   const year = new Date().getFullYear();
+  let savedUsername: string;
   try {
     const metrics = await generateWrappedMetrics(username, year);
     await saveWrapped(metrics.username, year, metrics);
     updateTag(`wrapped-${metrics.username.toLowerCase()}`);
     updateTag("wrapped-ranking");
-    redirect(`/${encodeURIComponent(metrics.username)}`);
+    savedUsername = metrics.username;
   } catch (error) {
-    if (error && typeof error === "object" && "digest" in error) throw error;
     return { status: "error", message: errorMessage(error) };
   }
+
+  // Fora do try/catch porque redirect() funciona lançando uma exceção interna.
+  redirect(`/${encodeURIComponent(savedUsername)}`);
 }
 
 export async function atualizarWrapped(_previousState: ActionState, formData: FormData): Promise<ActionState> {
@@ -52,16 +55,19 @@ export async function atualizarWrapped(_previousState: ActionState, formData: Fo
 
   updateTag(`github-${username.toLowerCase()}`);
   const year = new Date().getFullYear();
+  let savedUsername: string;
   try {
     const metrics = await generateWrappedMetrics(username, year);
     await saveWrapped(metrics.username, year, metrics);
     updateTag(`wrapped-${metrics.username.toLowerCase()}`);
     updateTag("wrapped-ranking");
-    redirect(`/${encodeURIComponent(metrics.username)}`);
+    savedUsername = metrics.username;
   } catch (error) {
-    if (error && typeof error === "object" && "digest" in error) throw error;
     return { status: "error", message: errorMessage(error) };
   }
+
+  // Fora do try/catch porque redirect() funciona lançando uma exceção interna.
+  redirect(`/${encodeURIComponent(savedUsername)}`);
 }
 
 export async function reagir(previousState: ActionState, formData: FormData): Promise<ActionState> {
