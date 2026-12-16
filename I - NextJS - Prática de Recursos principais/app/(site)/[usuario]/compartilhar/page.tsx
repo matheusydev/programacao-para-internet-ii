@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { isValidUsername } from "@/lib/validation";
 import { getReactionCounts, getWrapped } from "@/lib/wrapped";
+import { SummaryCard, SummaryCardSkeleton } from "../summary-card";
 
 type SharePageProps = PageProps<"/[usuario]/compartilhar">;
 
@@ -19,17 +21,17 @@ export default function SharePage({ params }: SharePageProps) {
 // Lê `params` dentro do <Suspense> para não bloquear a pré-renderização da página.
 async function ShareDetails({ params }: Pick<SharePageProps, "params">) {
   const { usuario } = await params;
+  if (!isValidUsername(usuario)) notFound();
+
   const wrapped = await getWrapped(usuario);
-  if (!wrapped) notFound();
-  const metrics = wrapped.data;
+  // A capa decide entre oferecer a geração e mostrar o not-found.
+  if (!wrapped) redirect(`/${encodeURIComponent(usuario)}`);
   const reactions = await getReactionCounts(wrapped.id);
 
   return (
     <>
-      <h1 className="mt-3 text-4xl font-bold tracking-tight">Wrapped de {metrics.profile.name ?? metrics.username}</h1>
-      <p className="mt-4 text-zinc-600">GitHub Wrapped {wrapped.year}: {metrics.totals.publicRepositories} repositórios públicos, {metrics.totals.followers} seguidores e {metrics.totals.stars} estrelas.</p>
-      <p className="mt-2 text-zinc-600">Linguagem em destaque: {metrics.languages[0]?.name ?? "sem dados"}. Repositório em destaque: {metrics.featuredRepository?.name ?? "sem dados"}.</p>
-      <p className="mt-3 text-sm text-zinc-600">🔥 {reactions.fogo} · 👏 {reactions.palmas} · 🤯 {reactions.uau}</p>
+      <h1 className="mb-8 mt-3 text-4xl font-bold tracking-tight">Wrapped de {wrapped.data.profile.name ?? wrapped.data.username}</h1>
+      <SummaryCard wrapped={wrapped} reactions={reactions} />
       <Link className="mt-8 inline-block rounded-full bg-violet-700 px-6 py-3 font-semibold text-white hover:bg-violet-800" href={`/${encodeURIComponent(usuario)}`}>Voltar ao Wrapped</Link>
     </>
   );
@@ -37,12 +39,9 @@ async function ShareDetails({ params }: Pick<SharePageProps, "params">) {
 
 function ShareDetailsFallback() {
   return (
-    <div className="animate-pulse" aria-busy="true" aria-label="Carregando dados do Wrapped">
-      <div className="mt-3 h-10 w-3/4 rounded bg-zinc-200" />
-      <div className="mt-4 h-5 w-full rounded bg-zinc-100" />
-      <div className="mt-2 h-5 w-5/6 rounded bg-zinc-100" />
-      <div className="mt-3 h-5 w-40 rounded bg-zinc-100" />
-      <div className="mt-8 h-12 w-48 rounded-full bg-zinc-200" />
-    </div>
+    <>
+      <div className="mb-8 mt-3 h-10 w-3/4 animate-pulse rounded bg-zinc-200" />
+      <SummaryCardSkeleton />
+    </>
   );
 }

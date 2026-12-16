@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getStoryHref, getStoryIndex, stories } from "@/lib/stories";
+import { isValidUsername } from "@/lib/validation";
 import { getReactionCounts, getWrapped } from "@/lib/wrapped";
 import { ReactionForm } from "./reaction-form";
 
@@ -11,10 +12,11 @@ export default async function StoryPage({
   const { usuario, tela } = await params;
   const story = stories[getStoryIndex(tela)];
 
-  if (!story) notFound();
+  if (!story || !isValidUsername(usuario)) notFound();
 
   const wrapped = await getWrapped(usuario);
-  if (!wrapped) notFound();
+  // A capa decide entre oferecer a geração e mostrar o not-found.
+  if (!wrapped) redirect(`/${encodeURIComponent(usuario)}`);
   const metrics = wrapped.data;
   const reactionCounts = tela === "resumo" ? await getReactionCounts(wrapped.id) : null;
 
