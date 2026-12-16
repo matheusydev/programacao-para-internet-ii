@@ -12,8 +12,11 @@ export async function POST(
     if (!wrapped) return Response.json({ error: "Wrapped não encontrado." }, { status: 404 });
 
     await recordView(wrapped.id);
-    revalidateTag("wrapped-ranking", "max");
-    revalidateTag(`wrapped-${wrapped.username}`, "max");
+    // updateTag não existe em Route Handlers. { expire: 0 } descarta o cache na hora, então a
+    // próxima leitura já busca a contagem nova, em vez de receber a antiga mais uma vez.
+    revalidateTag("wrapped-ranking", { expire: 0 });
+    // Nenhuma página do Wrapped mostra as visualizações, mas GET /api/wrapped/[usuario] devolve.
+    revalidateTag(`wrapped-${wrapped.username}`, { expire: 0 });
     return Response.json({ ok: true }, { status: 202 });
   } catch {
     return Response.json({ error: "Não foi possível registrar a visualização." }, { status: 500 });

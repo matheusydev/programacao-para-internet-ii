@@ -9,25 +9,25 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | `/` | `app/(site)/page.tsx` | Página inicial |
 | `/ranking` | `app/(site)/ranking/page.tsx` | Rota estática |
 | `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com dados persistidos |
-| `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/page.tsx` | Cinco histórias com métricas do Wrapped salvo |
-| Layout de `/[usuario]/[tela]` | `app/(site)/[usuario]/[tela]/layout.tsx` | Player compartilhado e barra de progresso persistente |
-| Carregamento das histórias | `app/(site)/[usuario]/[tela]/loading.tsx` | Skeleton exibido durante a carga da tela |
-| Erro nas histórias | `app/(site)/[usuario]/[tela]/error.tsx` | Limite de erro com ação “Tentar de novo” |
-| Rotas inexistentes | `app/(site)/[usuario]/not-found.tsx` e `app/(site)/[usuario]/[tela]/page.tsx` | Página própria e `notFound()` para tela inválida |
+| `/[usuario]/[tela]` | `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Cinco histórias com métricas do Wrapped salvo |
+| Layout de `/[usuario]/[tela]` | `app/(site)/[usuario]/(stories)/layout.tsx` | Player compartilhado e barra de progresso persistente |
+| Carregamento das histórias | `app/(site)/[usuario]/(stories)/[tela]/loading.tsx` | Skeleton exibido durante a carga da tela |
+| Erro nas histórias | `app/(site)/[usuario]/(stories)/[tela]/error.tsx` | Limite de erro com ação “Tentar de novo” |
+| Rotas inexistentes | `app/(site)/[usuario]/not-found.tsx` e `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Página própria e `notFound()` para tela inválida |
 | Streaming no Ranking | `app/(site)/ranking/page.tsx`, `sections.tsx` | Dois limites `<Suspense>` independentes para as seções do ranking |
 | GitHub e métricas | `lib/github.ts`, `lib/metrics.ts` | Perfil, repositórios, linguagens, estrelas e ritmo recente |
 | Acesso ao Supabase | `lib/supabase.ts`, `lib/wrapped.ts` | Cliente server-side, persistência, ranking, visualizações e reações |
 | Cache | `lib/github.ts`, `lib/wrapped.ts` | GitHub por usuário com duração de horas; Wrapped por usuário/ano com duração de horas; Ranking por cinco minutos |
-| Server Actions | `lib/actions.ts`, `app/(site)/home-form.tsx`, `app/(site)/[usuario]/[tela]/reaction-form.tsx` | Geração validada, reações com `useActionState`, atualização e invalidação de cache |
+| Server Actions | `lib/actions.ts`, `app/(site)/home-form.tsx`, `app/(site)/[usuario]/(stories)/[tela]/reaction-form.tsx` | Geração validada, reações com `useActionState`, atualização e invalidação de cache |
 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` | GET do Wrapped salvo e POST de visualização |
 | `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
 | `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Rota interceptada no slot `@modal` |
 
-O grupo `(site)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa abre a versão modal.
+Os grupos `(site)` e `(stories)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa abre a versão modal.
 
-O layout das histórias é compartilhado entre os cinco segmentos dinâmicos, então a barra permanece montada quando a tela muda.
+O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `[tela]`, então a barra permanece montada quando a tela muda. Cada aba registra uma visualização por usuário, marcada no `sessionStorage`.
 
-O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ voltam ou avançam uma tela; o tempo pode ser ajustado em `app/(site)/[usuario]/[tela]/story-progress.tsx`.
+O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ voltam ou avançam uma tela; o tempo e a ordem das telas ficam em `lib/stories.ts`.
 
 As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `reset()`.
 
@@ -37,15 +37,15 @@ As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wra
 
 | # | Recurso do Next.js | Arquivo(s) |
 | --- | --- | --- |
-| 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx` |
-| 2 | Sistema de Layouts | `app/layout.tsx`, `(site)/layout.tsx`, `[usuario]/[tela]/layout.tsx` |
-| 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/[tela]/story-progress.tsx` |
-| 4 | Loading e Streaming | `[usuario]/[tela]/loading.tsx`, `(site)/page.tsx`, `ranking/page.tsx` |
-| 5 | Tratamento de Erros | `[usuario]/not-found.tsx`, `[usuario]/[tela]/error.tsx`, `[usuario]/[tela]/page.tsx` |
+| 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/(stories)/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx` |
+| 2 | Sistema de Layouts | `app/layout.tsx`, `(site)/layout.tsx`, `[usuario]/(stories)/layout.tsx` |
+| 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` |
+| 4 | Loading e Streaming | `[usuario]/(stories)/[tela]/loading.tsx`, `(site)/page.tsx`, `ranking/page.tsx` |
+| 5 | Tratamento de Erros | `[usuario]/not-found.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |
 | 6 | Server Components | Páginas e layouts em `app/(site)`; componentes de interação com `'use client'` no player, formulários e limite de erro |
 | 7 | Busca de Dados | `lib/github.ts`, `lib/metrics.ts`, `lib/supabase.ts`, `lib/wrapped.ts` |
 | 8 | Sistema de Cache | `'use cache'`, `cacheLife` e `cacheTag` em `lib/github.ts` e `lib/wrapped.ts` |
-| 9 | Server Actions | `lib/actions.ts`, `(site)/home-form.tsx`, `[usuario]/refresh-button.tsx`, `[usuario]/[tela]/reaction-form.tsx` |
+| 9 | Server Actions | `lib/actions.ts`, `(site)/home-form.tsx`, `[usuario]/refresh-button.tsx`, `[usuario]/(stories)/[tela]/reaction-form.tsx` |
 | 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` |
 
 ## Configurar e executar localmente

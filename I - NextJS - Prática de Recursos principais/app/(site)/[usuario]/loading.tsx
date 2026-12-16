@@ -1,7 +1,7 @@
 // Com Cache Components, `params` só é conhecido na requisição, e lê-lo fora de um
 // <Suspense> quebra a pré-renderização. Este arquivo cria o limite de Suspense da capa
-// e de tudo abaixo de [usuario], inclusive o layout do player em [tela], que o
-// loading.tsx do próprio segmento [tela] não cobre.
+// e de tudo abaixo de [usuario], inclusive o player do grupo (stories), que lê
+// a tela e o usuário da URL e fica acima do loading.tsx de [tela].
 export default function WrappedCoverLoading() {
   return (
     <main className="mx-auto flex min-h-[75vh] w-full max-w-3xl flex-col items-center justify-center gap-6 px-6 py-16" aria-busy="true" aria-label="Carregando retrospectiva">
