@@ -21,7 +21,7 @@ As 10 etapas estão concluídas e passaram pela revisão final registrada no fim
 
 ## Funcionalidades e sequência de entrega
 
-- Home com formulário de geração e lista dos Wrappeds mais vistos.
+- Home com formulário de geração, contador, mural dos mais recentes e destaques dos mais vistos.
 - Capa do Wrapped com avatar, nome, ano e início da retrospectiva.
 - Cinco telas: números do ano, linguagens, repositório destaque, ritmo recente e resumo compartilhável.
 - Player com progresso, avanço automático, clique, setas e pausa; reações persistidas e botão para atualizar os dados.
@@ -66,3 +66,4 @@ As 10 etapas estão concluídas e passaram pela revisão final registrada no fim
 | 9. Ritmo em Brasília e forks | Dia e horário eram calculados em UTC, 3 horas adiantados para quem está no Brasil, e um fork podia aparecer como linguagem ou repositório destaque. | `Intl.DateTimeFormat` com `timeZone` converte o fuso sem biblioteca. Campos novos em dados já gravados precisam ser opcionais, para os registros antigos continuarem abrindo. Altura em porcentagem só funciona se o elemento pai tiver altura definida. |
 | 10. Tema escuro e cor por tela | Com o sistema em modo escuro, o texto ficava claro sobre cards brancos fixos. O `font-family: Arial` do `globals.css` escondia a fonte Geist, e as telas não pareciam stories. | Cor de texto e de fundo precisam vir do mesmo tema. Variáveis CSS trocadas por um atributo `data-*` mudam a cor da tela inteira, e a transição só funciona porque o elemento não remonta. |
 | 11. Deploy na Vercel | O "á" no caminho da pasta derrubava o Turbopack no build da Vercel, e os espaços invalidavam o nome da função ("must not contain any space"). | O caminho da pasta entra no build e no nome das funções, então precisa evitar acentos e espaços. A solução foi renomear a pasta para `I-NextJS-Pratica-de-Recursos-principais`. |
+| 13. Nova tela inicial | A Home só tinha o formulário e uma lista dos mais vistos, e não mostrava que outras pessoas já usavam o app. | Cada bloco com dados fica no próprio `<Suspense>`, então um não espera o outro. Com a mesma tag `wrapped-ranking`, gerar um Wrapped atualiza contador, mural e destaques de uma vez. O ano vem do banco, porque `new Date()` não pode ser usado em uma página pré-renderizada. |

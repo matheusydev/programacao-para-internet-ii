@@ -132,7 +132,37 @@
   animation: story-enter 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* Mural da Home: a faixa contém duas metades iguais, então -50% volta ao ponto de partida. */
+@keyframes avatar-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.avatar-track {
+  animation: avatar-scroll var(--wall-duration, 80s) linear infinite;
+}
+
+.avatar-wall:hover .avatar-track,
+.avatar-wall:focus-within .avatar-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Parado, o mural quebra em linhas para todos os avatares ficarem visíveis, sem as cópias. */
+  .avatar-track {
+    width: auto;
+    animation: none;
+  }
+
+  .avatar-list {
+    flex-wrap: wrap;
+  }
+
+  .avatar-copies {
+    display: none;
+  }
+
   .story-enter {
     animation: none;
   }

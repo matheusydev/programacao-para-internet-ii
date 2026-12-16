@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getSupabaseAdmin } from "./supabase";
-import type { ReactionCounts, ReactionKind, RankingRow, WrappedMetrics, WrappedRow } from "./types";
+import type { ReactionCounts, ReactionKind, RankingRow, RecentWrapped, WrappedMetrics, WrappedRow } from "./types";
 
 const reactionKinds: ReactionKind[] = ["fogo", "palmas", "uau"];
 
@@ -62,6 +62,36 @@ export async function insertReaction(wrappedId: string, kind: ReactionKind) {
 export async function recordView(wrappedId: string) {
   const { error } = await getSupabaseAdmin().rpc("increment_views", { w: wrappedId });
   if (error) throw new Error(`Supabase view counter failed: ${error.message}`);
+}
+
+export async function countWrappeds(): Promise<number> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("wrapped-ranking");
+
+  // head: true devolve só a contagem, sem trazer as linhas.
+  const { count, error } = await getSupabaseAdmin()
+    .from("wrapped")
+    .select("id", { count: "exact", head: true });
+
+  if (error) throw new Error(`Supabase wrapped count failed: ${error.message}`);
+  return count ?? 0;
+}
+
+export async function getRecentWrappeds(): Promise<RecentWrapped[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("wrapped-ranking");
+
+  // Só o avatar sai do JSON: o resto das métricas não é usado no mural.
+  const { data, error } = await getSupabaseAdmin()
+    .from("wrapped")
+    .select("id, username, year, avatarUrl:data->profile->>avatarUrl")
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) throw new Error(`Supabase recent lookup failed: ${error.message}`);
+  return (data ?? []) as RecentWrapped[];
 }
 
 export async function getMostViewed(): Promise<RankingRow[]> {

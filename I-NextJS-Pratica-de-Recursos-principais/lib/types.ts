@@ -43,6 +43,8 @@ export type WrappedRow = {
   updated_at: string;
 };
 
+export type RecentWrapped = Pick<WrappedRow, "id" | "username" | "year"> & { avatarUrl: string };
+
 export type ReactionKind = "fogo" | "palmas" | "uau";
 export type ReactionCounts = Record<ReactionKind, number>;
 

@@ -8,7 +8,7 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 
 | URL | Arquivo | Recurso demonstrado |
 | --- | --- | --- |
-| `/` | `app/(site)/page.tsx` | Página inicial |
+| `/` | `app/(site)/page.tsx`, `app/(site)/home-sections.tsx` | Página inicial com formulário, contador, mural de avatares e destaques |
 | `/ranking` | `app/(site)/ranking/page.tsx` | Rota estática |
 | `/[usuario]` | `app/(site)/[usuario]/page.tsx` | Capa com dados persistidos |
 | `/[usuario]/[tela]` | `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Cinco histórias com métricas do Wrapped salvo |
@@ -19,16 +19,19 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 | Erro na capa | `app/(site)/[usuario]/error.tsx` | Falha ou limite da API do GitHub, com ação “Tentar de novo” |
 | Erro nas histórias | `app/(site)/[usuario]/(stories)/[tela]/error.tsx` | Limite de erro com ação “Tentar de novo” |
 | Rotas inexistentes | `app/(site)/[usuario]/not-found.tsx` e `app/(site)/[usuario]/(stories)/[tela]/page.tsx` | Página própria e `notFound()` para tela inválida |
+| Streaming na Home | `app/(site)/page.tsx`, `app/(site)/home-sections.tsx` | Contador, mural e destaques, cada um no próprio `<Suspense>` com esqueleto |
 | Streaming no Ranking | `app/(site)/ranking/page.tsx`, `app/(site)/ranking/sections.tsx` | Dois limites `<Suspense>` independentes para as seções do ranking |
 | GitHub e métricas | `lib/github.ts`, `lib/metrics.ts` | Perfil, repositórios, linguagens, estrelas e ritmo recente |
 | Acesso ao Supabase | `lib/supabase.ts`, `lib/wrapped.ts` | Cliente server-side, persistência, ranking, visualizações e reações |
-| Cache | `lib/github.ts`, `lib/wrapped.ts` | GitHub e Wrapped, por usuário, com `cacheLife("hours")`; Ranking com `cacheLife("minutes")` |
+| Cache | `lib/github.ts`, `lib/wrapped.ts` | GitHub e Wrapped, por usuário, com `cacheLife("hours")`; Ranking, contador e mural com `cacheLife("minutes")` |
 | Server Actions | `lib/actions.ts`, `app/(site)/home-form.tsx`, `app/(site)/[usuario]/refresh-button.tsx`, `app/(site)/[usuario]/(stories)/[tela]/reaction-form.tsx` | Geração validada, atualização, reações com `useActionState` e invalidação de cache |
 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` | GET do Wrapped salvo e POST de visualização |
 | `/[usuario]/compartilhar` | `app/(site)/[usuario]/compartilhar/page.tsx` | Página completa de compartilhamento |
 | `/[usuario]/compartilhar` (navegação interna) | `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx` | Modal com o resumo, em rota interceptada no slot `@modal` |
 
 Os grupos `(site)` e `(stories)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa ou no resumo abre a versão modal.
+
+A Home mostra quantos Wrappeds já foram gerados, um mural com os 20 mais recentes e até 6 cards dos mais vistos. Os avatares do mural abrem o Wrapped da pessoa; a faixa rola devagar, pausa com o mouse ou o foco em cima e fica parada com `prefers-reduced-motion`. O ano da etiqueta vem do Wrapped mais recente, porque a página é pré-renderizada e não pode depender de `new Date()`. Com o banco vazio, o contador mostra 0, o mural some e os destaques convidam a gerar o primeiro.
 
 O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `[tela]`, então a barra permanece montada quando a tela muda. Cada aba registra uma visualização por usuário, marcada no `sessionStorage` só depois de a API confirmar o registro.
 
@@ -40,7 +43,7 @@ O GitHub devolve as datas dos eventos em UTC e não informa o fuso da pessoa, en
 
 Forks não contam nas linguagens nem no repositório destaque, porque são código de outras pessoas. O total de estrelas soma todos os repositórios.
 
-As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wrappeds usam `wrapped-{usuario}`; o Ranking usa `wrapped-ranking` com `cacheLife("minutes")`. Falhas do GitHub ficam no cache só por `cacheLife("seconds")`. As Server Actions invalidam essas tags ao salvar dados, e o POST de visualização invalida o Wrapped e o Ranking.
+As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wrappeds usam `wrapped-{usuario}`; o Ranking, o contador e o mural da Home usam `wrapped-ranking` com `cacheLife("minutes")`. Falhas do GitHub ficam no cache só por `cacheLife("seconds")`. As Server Actions invalidam essas tags ao salvar dados, e o POST de visualização invalida o Wrapped e o Ranking.
 
 ## Estrutura de pastas
 
@@ -48,7 +51,7 @@ As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wra
 app/
 ├── layout.tsx, globals.css
 ├── (site)/
-│   ├── layout.tsx, page.tsx, home-form.tsx
+│   ├── layout.tsx, page.tsx, home-form.tsx, home-sections.tsx
 │   ├── ranking/
 │   │   └── page.tsx, sections.tsx
 │   └── [usuario]/
@@ -87,11 +90,11 @@ Na tabela, os caminhos que não começam com `app/` ou `lib/` partem de `app/(si
 | 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/(stories)/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx`; `[usuario]/@modal/page.tsx` e `[usuario]/@modal/[...catchAll]/page.tsx` (limpam o slot ao sair do modal) |
 | 2 | Sistema de Layouts | `app/layout.tsx` (fonte Geist com `next/font` e tema), `app/(site)/layout.tsx`, `[usuario]/layout.tsx` (slot `@modal`), `[usuario]/(stories)/layout.tsx` (player) |
 | 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` (clique na tela, setas do teclado e avanço automático) e em `[usuario]/modal-shell.tsx` (`router.back()`) |
-| 4 | Loading e Streaming | `loading.tsx` em `[usuario]/loading.tsx` e `[usuario]/(stories)/[tela]/loading.tsx`; `<Suspense>` em `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/compartilhar/page.tsx` e `[usuario]/@modal/(.)compartilhar/page.tsx` |
+| 4 | Loading e Streaming | `loading.tsx` em `[usuario]/loading.tsx` e `[usuario]/(stories)/[tela]/loading.tsx`; `<Suspense>` em `app/(site)/page.tsx` (três seções independentes: contador, mural e destaques; o ano da etiqueta tem um limite à parte), `ranking/page.tsx`, `[usuario]/compartilhar/page.tsx` e `[usuario]/@modal/(.)compartilhar/page.tsx` |
 | 5 | Tratamento de Erros | `[usuario]/page.tsx` (confere o usuário no GitHub), `[usuario]/not-found.tsx`, `[usuario]/error.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |
 | 6 | Server Components | Todas as páginas e layouts; os únicos Client Components estão na lista abaixo da tabela |
 | 7 | Busca de Dados | `lib/github.ts`, `lib/metrics.ts`, `lib/supabase.ts`, `lib/wrapped.ts` |
-| 8 | Sistema de Cache | `'use cache'`, `cacheLife` e `cacheTag` em `lib/github.ts` e `lib/wrapped.ts` |
+| 8 | Sistema de Cache | `'use cache'`, `cacheLife` e `cacheTag` em `lib/github.ts` e `lib/wrapped.ts` (`getWrapped`, `getMostViewed`, `getMostReacted` e, para a Home, `countWrappeds` e `getRecentWrappeds`) |
 | 9 | Server Actions | `lib/actions.ts`, `app/(site)/home-form.tsx`, `[usuario]/refresh-button.tsx`, `[usuario]/(stories)/[tela]/reaction-form.tsx` |
 | 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` |
 
