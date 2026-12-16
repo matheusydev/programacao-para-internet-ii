@@ -41,31 +41,31 @@
   transition: background-color 400ms ease;
 }
 
-.story-stage[data-story="0"] {
+.story-player[data-story="0"] {
   --story-bg: #2d46b9;
   --story-fg: #ffffff;
   --story-pop: #4a63d6;
 }
 
-.story-stage[data-story="1"] {
+.story-player[data-story="1"] {
   --story-bg: #c8ff2e;
   --story-fg: #10130a;
   --story-pop: #b2ec12;
 }
 
-.story-stage[data-story="2"] {
+.story-player[data-story="2"] {
   --story-bg: #ff6437;
   --story-fg: #1c0d06;
   --story-pop: #ff8a4c;
 }
 
-.story-stage[data-story="3"] {
+.story-player[data-story="3"] {
   --story-bg: #17141f;
   --story-fg: #ffffff;
   --story-pop: #241d38;
 }
 
-.story-stage[data-story="4"] {
+.story-player[data-story="4"] {
   --story-bg: #f573a0;
   --story-fg: #1a0710;
   --story-pop: #f98db3;

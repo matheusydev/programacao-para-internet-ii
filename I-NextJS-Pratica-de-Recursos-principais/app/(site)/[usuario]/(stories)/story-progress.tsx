@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type PointerEvent, type MouseEvent, type ReactNode } from "react";
 import { useParams, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { getStoryHref, getStoryIndex, stories, STORY_DURATION_MS } from "@/lib/stories";
+
+import Link from "next/link";
+import { useSoundtrack } from "./use-soundtrack";
 
 const total = stories.length;
 const FIELDS = "input, textarea, select, [contenteditable]";
@@ -28,7 +31,7 @@ function markViewed(key: string) {
   } catch {}
 }
 
-export function StoryProgress({ children }: { children: ReactNode }) {
+export function StoryProgress({ header, children }: { header: ReactNode; children: ReactNode }) {
   const router = useRouter();
   const { usuario: username } = useParams<{ usuario: string }>();
   const activeIndex = getStoryIndex(useSelectedLayoutSegment());
@@ -36,7 +39,35 @@ export function StoryProgress({ children }: { children: ReactNode }) {
 
   const [isPaused, setIsPaused] = useState(false);
   const isTabHidden = useSyncExternalStore(subscribeToVisibility, () => document.hidden, () => false);
-  const isRunning = isStory && !isPaused && !isTabHidden;
+  const [holding, setHolding] = useState(false);
+  const isRunning = isStory && !isPaused && !isTabHidden && !holding;
+  const audio = useRef<HTMLAudioElement>(null);
+  const sound = useSoundtrack(audio, isRunning);
+  const cover = "/" + encodeURIComponent(username);
+  const gesture = useRef({ timer: 0, x: 0, y: 0, ignore: false, top: false });
+  useEffect(() => {
+    const press = gesture.current;
+    return () => window.clearTimeout(press.timer);
+  }, []);
+
+  function startPress(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest(INTERACTIVE)) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const press = gesture.current;
+    press.x = event.clientX;
+    press.y = event.clientY;
+    press.ignore = false;
+    press.top = event.currentTarget.scrollTop <= 0;
+    press.timer = window.setTimeout(() => {
+      press.ignore = true;
+      setHolding(true);
+    }, 200);
+  }
+
+  function endPress() {
+    window.clearTimeout(gesture.current.timer);
+    setHolding(false);
+  }
 
   const [progressState, setProgressState] = useState({ activeIndex, value: 0 });
   const progress = progressState.activeIndex === activeIndex ? progressState.value : 0;
@@ -107,12 +138,14 @@ export function StoryProgress({ children }: { children: ReactNode }) {
 
   // useEffectEvent sempre lê a tela atual, então o listener pode ser registrado uma vez só.
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!isStory) return;
+    if (!isStory || document.querySelector('[role="dialog"]')?.getClientRects().length) return;
 
     const target = event.target instanceof Element ? event.target : null;
     // Com o modal aberto, o teclado é dele, e não do player que está atrás.
     if (target?.closest(`${FIELDS}, [role="dialog"]`)) return;
 
+    if (event.key === "Escape") router.push(cover);
+    if (event.key.toLowerCase() === "m" && !event.repeat && !event.ctrlKey && !event.metaKey) sound.toggle();
     if (event.key === "ArrowRight") goForward();
     if (event.key === "ArrowLeft") goBack();
     if (event.key === " " && !event.repeat && !target?.closest("button")) {
@@ -129,6 +162,7 @@ export function StoryProgress({ children }: { children: ReactNode }) {
 
   function handleStageClick(event: MouseEvent<HTMLDivElement>) {
     if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return;
+    if (gesture.current.ignore) return;
     if (window.getSelection()?.toString()) return; // a pessoa estava selecionando texto
 
     const stage = event.currentTarget.getBoundingClientRect();
@@ -138,52 +172,95 @@ export function StoryProgress({ children }: { children: ReactNode }) {
 
   if (!isStory) return children;
 
+  const previous = activeIndex ? getStoryHref(username, stories[activeIndex - 1].slug) : cover;
+  const next = stories[activeIndex + 1];
+  const arrow = "absolute top-1/2 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-3xl hover:bg-white/25 sm:flex";
+  const control = "grid size-9 place-items-center rounded-full hover:bg-white/20";
   return (
-    <>
-      <div className="sticky top-0 z-20 bg-background/90 px-3 pb-1 pt-3 backdrop-blur">
-        <div className="flex items-center justify-between gap-3 px-1">
-          <p className="min-w-0 truncate text-sm font-semibold tabular-nums">@{username} · {activeIndex + 1}/{total}</p>
-          <button
-            type="button"
-            aria-pressed={isPaused}
-            className="w-32 shrink-0 rounded-full border border-white/20 py-1 text-sm font-medium hover:bg-white/10"
-            onClick={() => setIsPaused((paused) => !paused)}
+    <div
+      className="story-player fixed inset-0 z-40 grid place-items-center overflow-hidden bg-[#050507] text-white"
+      data-story={activeIndex}
+      onClickCapture={(event) => {
+        if (sound.blocked && !(event.target as Element).closest("[data-sound]")) sound.unlock();
+      }}
+    >
+      {/* Como o player não remonta, a música continua sem cortes entre as telas. */}
+      <audio ref={audio} loop preload="auto">
+        <source src="/audio/wrapped.webm" type='audio/webm; codecs="opus"' />
+        <source src="/audio/wrapped.mp3" type="audio/mpeg" />
+      </audio>
+      <div className="relative h-svh w-full sm:aspect-[9/16] sm:h-[min(92svh,860px)] sm:w-auto">
+        <div className="absolute inset-0 hidden bg-(--story-bg) opacity-30 blur-3xl transition-colors duration-400 motion-reduce:transition-none sm:block" />
+        <Link className={arrow + " right-full mr-4"} href={previous} aria-label="Tela anterior">‹</Link>
+        {next && <Link className={arrow + " left-full ml-4"} href={getStoryHref(username, next.slug)} aria-label="Próxima tela">›</Link>}
+        <div className="story-stage h-full select-none sm:rounded-[1.75rem]" data-story={activeIndex}>
+          <header className="absolute inset-x-0 top-0 z-10 bg-linear-to-b from-black/85 via-black/70 via-70% to-transparent px-3 pt-1 pb-7 text-white">
+            <div className="flex gap-1" role="group" aria-label={`Tela ${activeIndex + 1} de ${total}`}>
+              {stories.map((story, index) => (
+                <button
+                  key={story.slug}
+                  type="button"
+                  className="flex h-6 flex-1 items-center"
+                  aria-label={`Ir para a tela ${index + 1}`}
+                  aria-current={index === activeIndex ? "step" : undefined}
+                  onClick={() => goToStory(index)}
+                >
+                  <span className="h-[3px] w-full overflow-hidden rounded-full bg-white/30">
+                    <span
+                      className="block h-full rounded-full bg-white"
+                      style={{ width: index < activeIndex ? "100%" : index === activeIndex ? `${progress}%` : "0%" }}
+                    />
+                  </span>
+                </button>
+              ))}
+              <span className="sr-only" aria-live="polite">Tela {activeIndex + 1} de {total}</span>
+            </div>
+
+            <div className="flex items-center justify-between gap-1">
+              {header}
+              <div className="ml-auto flex shrink-0 items-center">
+                <button className={control} aria-label={isPaused ? "Continuar" : "Pausar"} onClick={() => setIsPaused(!isPaused)}>
+                  {isPaused ? "▶︎" : "❚❚"}
+                </button>
+                {!sound.failed && (
+                  <button data-sound className={control + (sound.blocked ? " bg-accent text-black" : "")}
+                    aria-label={sound.blocked ? "Toque para ativar o som" : sound.enabled ? "Desligar som" : "Ligar som"} onClick={sound.toggle}>
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M3 9h4l5-4v14l-5-4H3z" />
+                      <path d={sound.enabled && !sound.blocked ? "M16 8q4 4 0 8M19 5q7 7 0 14" : "M16 9l6 6m0-6-6 6"} />
+                    </svg>
+                    {sound.blocked && <span className="absolute right-3 top-17 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-black">Toque para ativar o som</span>}
+                  </button>
+                )}
+                <Link className={control + " text-3xl"} href={cover} aria-label="Fechar">×</Link>
+              </div>
+            </div>
+          </header>
+          <div key={activeIndex} className="absolute inset-x-0 bottom-0 top-20 flex cursor-pointer flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            onPointerDown={startPress} onPointerUp={endPress} onPointerCancel={endPress} onLostPointerCapture={endPress}
+            onPointerMove={(event) => {
+              const press = gesture.current;
+              if (event.buttons && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
+                press.ignore = true;
+                endPress();
+              }
+            }}
+            onTouchEnd={(event) => {
+              const press = gesture.current;
+              const touch = event.changedTouches[0];
+              const dy = touch.clientY - press.y;
+              if (press.top && dy > 80 && dy > Math.abs(touch.clientX - press.x) &&
+                window.innerWidth < 640 && !(event.target as Element).closest(INTERACTIVE)) {
+                press.ignore = true;
+                router.push(cover);
+              }
+            }}
+            onClick={handleStageClick}
           >
-            {/* \uFE0E pede o símbolo como texto, para o celular não trocar o ▶ por um emoji. */}
-            <span aria-hidden="true">{isPaused ? "▶\uFE0E" : "❚❚"}</span> {isPaused ? "Continuar" : "Pausar"}
-          </button>
-        </div>
-        <div className="mt-1 flex gap-1" role="group" aria-label={`Tela ${activeIndex + 1} de ${total}`}>
-          {stories.map((story, index) => (
-            <button
-              key={story.slug}
-              type="button"
-              className="flex h-6 flex-1 items-center"
-              aria-label={`Ir para a tela ${index + 1}`}
-              aria-current={index === activeIndex ? "step" : undefined}
-              onClick={() => goToStory(index)}
-            >
-              <span className="h-1 w-full overflow-hidden rounded-full bg-white/20">
-                <span
-                  className="block h-full rounded-full bg-white"
-                  style={{ width: index < activeIndex ? "100%" : index === activeIndex ? `${progress}%` : "0%" }}
-                />
-              </span>
-            </button>
-          ))}
-          <span className="sr-only" aria-live="polite">Tela {activeIndex + 1} de {total}</span>
+            {children}
+          </div>
         </div>
       </div>
-      <div
-        className="story-stage mx-3 flex min-h-[72svh] cursor-pointer flex-col rounded-[2rem]"
-        data-story={activeIndex}
-        onClick={handleStageClick}
-      >
-        {children}
-      </div>
-      <p className="px-6 py-5 text-center text-sm text-zinc-400">
-        Toque à direita para avançar e à esquerda para voltar · ← → no teclado · espaço pausa
-      </p>
-    </>
+    </div>
   );
 }

@@ -1,12 +1,26 @@
-import type { ReactNode } from "react";
+import Image from "next/image";
+import { Suspense, type ReactNode } from "react";
+import { getWrapped } from "@/lib/wrapped";
 import { StoryProgress } from "./story-progress";
 
-// Este layout fica no grupo (stories), e não dentro de [tela], para o player não remontar.
-// O Next usa o valor do segmento dinâmico como key, então um layout em [tela] é recriado a cada
-// troca de tela. Já o segmento "(stories)" é o mesmo em todas elas, e a barra continua montada.
-// Ele também não lê params: o player descobre a tela e o usuário pela URL, no cliente.
-export default function StoriesLayout({ children }: { children: ReactNode }) {
-  // O player é um Client Component, mas as páginas passadas como children continuam sendo
-  // Server Components: chegam prontas do servidor, e o player só decide onde exibi-las.
-  return <StoryProgress>{children}</StoryProgress>;
+type Params = Promise<{ usuario: string }>;
+
+async function StoryHeader({ params }: { params: Params }) {
+  const { usuario } = await params;
+  const wrapped = await getWrapped(usuario);
+  if (!wrapped) return null;
+
+  return (
+    <div className="flex min-w-0 items-center gap-2 text-sm">
+      <Image className="size-8 shrink-0 rounded-full" src={wrapped.data.profile.avatarUrl} width={32} height={32} alt="" />
+      <strong className="truncate">@{wrapped.data.username}</strong>
+      <span className="shrink-0 text-xs">· Wrapped {wrapped.year}</span>
+    </div>
+  );
+}
+
+// O grupo (stories) persiste quando muda o segmento [tela].
+export default function StoriesLayout({ children, params }: { children: ReactNode; params: Params }) {
+  const header = <Suspense fallback={null}><StoryHeader params={params} /></Suspense>;
+  return <StoryProgress header={header}>{children}</StoryProgress>;
 }

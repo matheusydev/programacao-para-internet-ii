@@ -35,7 +35,9 @@ A Home mostra quantos Wrappeds já foram gerados, um mural com os 20 mais recent
 
 O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `[tela]`, então a barra permanece montada quando a tela muda. Cada aba registra uma visualização por usuário, marcada no `sessionStorage` só depois de a API confirmar o registro.
 
-O player avança a cada seis segundos. Clicar no terço esquerdo da tela volta, e no resto avança; as teclas ←/→ e os segmentos da barra também trocam de tela. O botão “Pausar” ou a tecla espaço param o avanço, que também para enquanto a aba está escondida, e a barra retoma de onde parou. O tempo e a ordem das telas ficam em `lib/stories.ts`.
+A retrospectiva ocupa a tela inteira no celular e aparece em um quadro 9:16 no desktop. A barra e a música continuam montadas entre as cinco telas. O avanço ocorre a cada seis segundos. Toque no terço esquerdo para voltar ou no restante para avançar. Também é possível usar os segmentos da barra, as setas do teclado e os botões laterais no desktop. Role o conteúdo para ler o Resumo. Para voltar à capa, use ×, Esc ou arraste para baixo no topo da tela no celular.
+
+Use espaço ou o botão de pausa para interromper o avanço e a música. Segurar a tela pausa até soltar. A pausa também é automática quando a aba fica oculta. O som começa ligado, com entrada gradual. M ou o botão de som alterna a preferência salva em `wrapped:som`. Se o navegador bloquear a reprodução, toque no player para ativar o som.
 
 O app usa um tema escuro único, definido em `app/globals.css`, que não depende do modo claro ou escuro do sistema. Cada tela tem a própria cor: o player grava o índice em `data-story`, e o CSS troca `--story-bg` e `--story-fg`. Como a área da tela não remonta, a cor muda com uma transição de 400 ms, desligada com `prefers-reduced-motion`.
 
@@ -146,3 +148,7 @@ As três são lidas só no servidor. Nunca use o prefixo `NEXT_PUBLIC_` nelas, p
 3. Cadastre as três variáveis de ambiente da tabela acima antes do primeiro deploy.
 
 O build precisa das variáveis do Supabase e do banco já criado com o `supabase/schema.sql`: a Home e o Ranking são pré-renderizados com dados do banco. Sem isso, o build falha.
+
+## Créditos
+
+Trilha sonora original composta e sintetizada para o projeto, sem direitos de terceiros. Disponível em WebM/Opus e MP3.
