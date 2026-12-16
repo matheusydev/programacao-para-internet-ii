@@ -3,12 +3,13 @@
 ### Os casos de FALHA ensinam tanto quanto os de sucesso — leia o esperado de cada um.
 
 @host = http://localhost:3000
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiRHJhLiBMw612aWEgQW5kcmFkZSIsInJvbGUiOiJwcm9maXNzaW9uYWwiLCJpYXQiOjE3OTczNzM5NTgsImV4cCI6MTc5NzM3NDg1OCwic3ViIjoiMSJ9.884E1C_dNd5KLXMZMIwE_tGn9XI4RgHN1XA__jvLwYw
-@receptionToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiUmVjZXDDp8OjbyBUZXN0ZSIsInJvbGUiOiJyZWNlcGNhbyIsImlhdCI6MTc5NzM3NDAxNiwiZXhwIjoxNzk3Mzc0OTE2LCJzdWIiOiIyIn0.Ct0alJEPTnFt_JWeHYpq508zP8J0RRNvzF74hwiaGCk
-@tamperedToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiRHJhLiBMw612aWEgQW5kcmFkZSIsInJvbGUiOiJwcm9maXNzaW9uYWwiLCJpYXQiOjE3OTczNzM5NTgsImV4cCI6MTc5NzM3NDg1OCwic3ViIjoiMSJ9.884E1C_dNd5KLXMZMIwE_tGn9XI4RgHN1XA__jvLwYx
-@ownedEncounterId = 6
-@professionalPassword = vasco123
-@receptionPassword = vasco456
+@token = COLE_AQUI_O_TOKEN_DO_PROFISSIONAL
+@receptionToken = COLE_AQUI_O_TOKEN_DA_RECEPCAO
+@tamperedToken = COLE_TOKEN_DO_PROFISSIONAL_COM_UM_CARACTERE_ALTERADO
+@expiredToken = COLE_AQUI_O_TOKEN_EXPIRADO
+@ownedEncounterId = SUBSTITUA_PELO_ID_RETORNADO_AO_CRIAR_O_ATENDIMENTO
+@professionalPassword = PREENCHA_SENHA_DE_TESTE
+@receptionPassword = PREENCHA_SENHA_DE_TESTE
 
 ### ==========================================================
 ### BLOCO 0 — Recursos autenticados (registre e faça login no bloco AUTH primeiro)
@@ -188,6 +189,23 @@ Content-Type: application/json
 
 { "email": "livia@clinica.local", "password": "SENHA_INCORRETA_DE_TESTE" }
 
-### A7. Token EXPIRADO -> 401. Para testar: JWT_EXPIRES_IN=5s no .env,
-###     faça login, espere 6 segundos, repita a A2 com o token velho.
+### A7. Token EXPIRADO -> 401
+### Preparação: no .env local, defina JWT_EXPIRES_IN=5s e reinicie o servidor.
+### Faça o login abaixo, copie o token retornado para @expiredToken e aguarde
+### 6 segundos. Depois envie a requisição protegida seguinte usando esse token.
+### O teste passa se a resposta for 401 mesmo tendo sido válido antes.
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "livia@clinica.local",
+  "password": "{{professionalPassword}}"
+}
+
+### Envie somente depois de aguardar 6 segundos desde o login acima -> 401
+POST {{host}}/api/patients/1/encounters
+Authorization: Bearer {{expiredToken}}
+Content-Type: application/json
+
+{ "startedAt": "2026-09-14T10:00", "chiefComplaint": "Token expirado" }
 
