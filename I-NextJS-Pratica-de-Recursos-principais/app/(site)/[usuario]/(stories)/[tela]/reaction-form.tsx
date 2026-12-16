@@ -15,24 +15,24 @@ export function ReactionForm({ username, counts }: { username: string; counts: R
   const [state, formAction, pending] = useActionState(reagir, initialActionState);
 
   return (
-    <form action={formAction} className="mt-8">
+    <form action={formAction} aria-busy={pending}>
       <input type="hidden" name="username" value={username} />
-      <p className="font-semibold">Como foi esse Wrapped?</p>
-      <div className="mt-3 flex flex-wrap gap-3">
+      <p className="font-bold">Como foi esse Wrapped?</p>
+      <div className="mt-2 flex flex-wrap gap-2">
         {reactions.map(({ kind, emoji, label }) => (
           <button
             key={kind}
-            className="flex items-center gap-2 rounded-full bg-black/15 px-4 py-2 text-sm font-semibold hover:bg-black/20 disabled:opacity-50"
+            className="flex min-h-11 grow cursor-pointer items-center justify-center gap-1 rounded-xl border-2 border-black bg-paper px-2 text-sm font-bold shadow-[2px_2px_black] hover:bg-lilac disabled:cursor-wait"
             disabled={pending}
             name="kind"
             type="submit"
             value={kind}
           >
-            <span className="text-2xl leading-none">{emoji}</span> {label} <span className="tabular-nums">{counts[kind]}</span>
+            <span className="text-lg leading-none">{emoji}</span> {label} <span className="tabular-nums">{counts[kind]}</span>
           </button>
         ))}
       </div>
-      <p aria-live="polite" className={`mt-3 text-sm ${state.status === "error" ? "font-semibold" : "opacity-80"}`}>
+      <p aria-live="polite" className={`mt-2 text-sm empty:hidden ${state.status === "error" ? "font-semibold" : "opacity-80"}`}>
         {pending ? "Salvando reação…" : state.message}
       </p>
     </form>

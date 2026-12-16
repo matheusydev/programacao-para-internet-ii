@@ -31,7 +31,29 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 
 Os grupos `(site)` e `(stories)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa ou no resumo abre a versão modal.
 
-A Home mostra quantos Wrappeds já foram gerados, um mural com os 20 mais recentes e até 6 cards dos mais vistos. Os avatares do mural abrem o Wrapped da pessoa; a faixa rola devagar, pausa com o mouse ou o foco em cima e fica parada com `prefers-reduced-motion`. O ano da etiqueta vem do Wrapped mais recente, porque a página é pré-renderizada e não pode depender de `new Date()`. Com o banco vazio, o contador mostra 0, o mural some e os destaques convidam a gerar o primeiro.
+## Fluxo direto para a retrospectiva
+
+O formulário valida o usuário, consulta o GitHub e salva as métricas no Supabase. Após a gravação e a invalidação do cache, a ação abre `/[usuario]/numeros`. A demonstração, os avatares, os cards em destaque e as duas listas do ranking usam a mesma função `getFirstStoryHref` de `lib/stories.ts`. Ela segue a ordem dos stories. A capa `/[usuario]` continua acessível ao fechar a retrospectiva, atualizar os dados ou abrir um link compartilhado.
+
+## Identidade visual e responsividade
+
+A Home alterna o fundo creme do cabeçalho, da busca e dos destaques com o fundo escuro do mural e do rodapé. A identidade neubrutalista combina tipografia de peso alto, bordas pretas, sombras sólidas deslocadas e blocos de cor. As variáveis de cor e os estilos compartilhados ficam em `app/globals.css`. A ilustração SVG usa o ano do registro mais recente. A grade da janela é decorativa.
+
+O contador mostra o total salvo e o mural exibe até 20 perfis recentes. A animação pausa com o ponteiro ou o foco e fica estática com movimento reduzido. Sem registros, o contador fica em zero, o mural fica oculto e a Home convida a gerar a primeira retrospectiva.
+
+Os destaques exibem até seis Wrappeds reais, ordenados por visualizações. Cada card inteiro é um link com avatar, usuário, estrelas, visualizações e linguagem principal. A grade passa de uma coluna no celular para duas a partir de 640 px e três a partir de 1120 px. A busca e a ilustração ficam lado a lado a partir de 1024 px. O Ranking separa os cinco mais vistos dos mais reagidos.
+
+## Os cinco stories
+
+| Tela | Conteúdo |
+| --- | --- |
+| Números | Blocos com repositórios públicos, estrelas recebidas e seguidores sobre fundo azul. |
+| Linguagens | A principal aparece em lilás sobre verde-limão. As barras comparam a quantidade de repositórios de cada linguagem com a primeira. |
+| Destaque | Nome, estrelas, linguagem, descrição e link do repositório sobre fundo laranja. |
+| Ritmo | Gráfico semanal sobre fundo escuro, dia mais ativo, hora de pico e período mais ativo. A hora e o período são calculados separadamente. |
+| Resumo | Card compartilhável sobre fundo rosa, reações, compartilhamento e opção de rever os stories. |
+
+O cabeçalho mantém os controles visíveis e o rodapé indica a posição. O conteúdo rola internamente quando necessário. O Resumo, o modal e a página de compartilhamento reutilizam o mesmo card.
 
 O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `[tela]`, então a barra permanece montada quando a tela muda. Cada aba registra uma visualização por usuário, marcada no `sessionStorage` só depois de a API confirmar o registro.
 
@@ -39,7 +61,9 @@ A retrospectiva ocupa a tela inteira no celular e aparece em um quadro 9:16 no d
 
 Use espaço ou o botão de pausa para interromper o avanço e a música. Segurar a tela pausa até soltar. A pausa também é automática quando a aba fica oculta. O som começa ligado, com entrada gradual. M ou o botão de som alterna a preferência salva em `wrapped:som`. Se o navegador bloquear a reprodução, toque no player para ativar o som.
 
-O app usa um tema escuro único, definido em `app/globals.css`, que não depende do modo claro ou escuro do sistema. Cada tela tem a própria cor: o player grava o índice em `data-story`, e o CSS troca `--story-bg` e `--story-fg`. Como a área da tela não remonta, a cor muda com uma transição de 400 ms, desligada com `prefers-reduced-motion`.
+A cor de cada tela muda pelo atributo `data-story` do player. A preferência `prefers-reduced-motion` desativa as transições e a animação de entrada.
+
+## Dados e cache
 
 O GitHub devolve as datas dos eventos em UTC e não informa o fuso da pessoa, então `lib/metrics.ts` converte dia e hora para o horário de Brasília (`America/Sao_Paulo`) com `Intl.DateTimeFormat`. A API de eventos só cobre os últimos 30 dias, com no máximo 300 eventos, e a tela Ritmo avisa isso. Wrappeds gerados antes dessa mudança continuam abrindo, com “fuso UTC” e sem gráfico, até serem atualizados.
 
@@ -53,7 +77,7 @@ As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wra
 app/
 ├── layout.tsx, globals.css
 ├── (site)/
-│   ├── layout.tsx, page.tsx, home-form.tsx, home-sections.tsx
+│   ├── layout.tsx, page.tsx, home-form.tsx, home-sections.tsx, hero-art.tsx, ui-icon.tsx
 │   ├── ranking/
 │   │   └── page.tsx, sections.tsx
 │   └── [usuario]/
@@ -68,7 +92,7 @@ app/
 │       │   └── (.)compartilhar/
 │       │       └── page.tsx
 │       └── (stories)/
-│           ├── layout.tsx, story-progress.tsx
+│           ├── layout.tsx, story-progress.tsx, use-soundtrack.ts
 │           └── [tela]/
 │               └── page.tsx, loading.tsx, error.tsx, reaction-form.tsx, rhythm-chart.tsx
 └── api/
@@ -92,7 +116,7 @@ Na tabela, os caminhos que não começam com `app/` ou `lib/` partem de `app/(si
 | 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/(stories)/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx`; `[usuario]/@modal/page.tsx` e `[usuario]/@modal/[...catchAll]/page.tsx` (limpam o slot ao sair do modal) |
 | 2 | Sistema de Layouts | `app/layout.tsx` (fonte Geist com `next/font` e tema), `app/(site)/layout.tsx`, `[usuario]/layout.tsx` (slot `@modal`), `[usuario]/(stories)/layout.tsx` (player) |
 | 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` (clique na tela, setas do teclado e avanço automático) e em `[usuario]/modal-shell.tsx` (`router.back()`) |
-| 4 | Loading e Streaming | `loading.tsx` em `[usuario]/loading.tsx` e `[usuario]/(stories)/[tela]/loading.tsx`; `<Suspense>` em `app/(site)/page.tsx` (três seções independentes: contador, mural e destaques; o ano da etiqueta tem um limite à parte), `ranking/page.tsx`, `[usuario]/compartilhar/page.tsx` e `[usuario]/@modal/(.)compartilhar/page.tsx` |
+| 4 | Loading e Streaming | `loading.tsx` em `[usuario]/loading.tsx` e `[usuario]/(stories)/[tela]/loading.tsx`; `<Suspense>` em `app/(site)/page.tsx` (três seções independentes: contador, mural e destaques; a ilustração com o ano tem um limite à parte), `ranking/page.tsx`, `[usuario]/compartilhar/page.tsx` e `[usuario]/@modal/(.)compartilhar/page.tsx` |
 | 5 | Tratamento de Erros | `[usuario]/page.tsx` (confere o usuário no GitHub), `[usuario]/not-found.tsx`, `[usuario]/error.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |
 | 6 | Server Components | Todas as páginas e layouts; os únicos Client Components estão na lista abaixo da tabela |
 | 7 | Busca de Dados | `lib/github.ts`, `lib/metrics.ts`, `lib/supabase.ts`, `lib/wrapped.ts` |
@@ -109,7 +133,7 @@ Arquivos com `'use client'` e o motivo de cada um:
 | `app/(site)/[usuario]/share-actions.tsx` | Área de transferência e `navigator.share` |
 | `app/(site)/[usuario]/modal-shell.tsx` | `router.back()`, tecla Esc e foco |
 | `app/(site)/[usuario]/error.tsx` | Todo `error.tsx` é Client Component; o botão chama `retry()` |
-| `app/(site)/[usuario]/(stories)/story-progress.tsx` | Temporizador, clique, teclado e `useRouter` |
+| `app/(site)/[usuario]/(stories)/story-progress.tsx` | Temporizador, gestos, teclado, `useRouter` e áudio pelo hook `useSoundtrack` |
 | `app/(site)/[usuario]/(stories)/[tela]/reaction-form.tsx` | `useActionState`: envio e mensagem da reação |
 | `app/(site)/[usuario]/(stories)/[tela]/error.tsx` | Todo `error.tsx` é Client Component; o botão chama `retry()` |
 

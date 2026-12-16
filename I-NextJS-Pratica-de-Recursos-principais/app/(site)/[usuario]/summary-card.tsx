@@ -12,36 +12,38 @@ export function SummaryCard({ wrapped, reactions }: { wrapped: WrappedRow; react
   ];
 
   return (
-    <article className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-6 text-white">
-      <div aria-hidden="true" className="absolute -right-10 -top-10 -z-10 size-40 rounded-full bg-accent/20 blur-2xl" />
-      <header className="flex items-center gap-4">
-        <Image className="rounded-full ring-2 ring-accent ring-offset-2 ring-offset-zinc-950" src={profile.avatarUrl} alt={`Avatar de ${username}`} width={64} height={64} />
+    <article className="panel @container border-3 border-black bg-paper p-4 text-ink [overflow-wrap:anywhere]">
+      <header className="flex items-center gap-3">
+        <Image className="size-12 shrink-0 rounded-full border-2 border-black" src={profile.avatarUrl} alt={`Avatar de ${username}`} width={48} height={48} />
         <div className="min-w-0">
-          <h2 className="truncate text-2xl font-bold">{profile.name ?? username}</h2>
-          <p className="text-sm font-semibold text-accent">GitHub Wrapped {wrapped.year}</p>
+          <h2 className="text-xl leading-tight font-black tracking-tight">{profile.name ?? username}</h2>
+          <p className="text-xs font-bold">GitHub Wrapped {wrapped.year}</p>
         </div>
       </header>
-      <dl className="mt-6 grid grid-cols-3 gap-2 sm:gap-3 text-center">
-        {[
-          ["Repositórios", totals.publicRepositories],
-          ["Estrelas", totals.stars],
-          ["Seguidores", totals.followers],
-        ].map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse rounded-2xl bg-white/5 px-1 py-3 sm:px-2">
-            <dt className="text-xs text-zinc-400">{label}</dt>
-            <dd className="text-lg font-bold tabular-nums text-accent sm:text-xl">{Number(value).toLocaleString("pt-BR")}</dd>
-          </div>
-        ))}
+      <dl className="my-3 grid grid-cols-3 gap-1.5 text-center">
+        {([
+          ["Repositórios", totals.publicRepositories, "bg-accent"],
+          ["Estrelas", totals.stars, "bg-bubblegum"],
+          ["Seguidores", totals.followers, "bg-lilac"],
+        ] as const).map(([label, value, color]) => {
+          const number = value.toLocaleString("pt-BR");
+          return (
+            <div key={label} className={`flex flex-col-reverse justify-center rounded-xl border-2 border-black py-2 ${color}`}>
+              <dt className="text-[min(4cqi,.8rem)] font-bold">{label}</dt>
+              <dd className="font-black tracking-tight tabular-nums" style={{ fontSize: `min(7cqi, ${44 / number.length}cqi)` }}>{number}</dd>
+            </div>
+          );
+        })}
       </dl>
-      <dl className="mt-5 space-y-2 text-sm">
+      <dl className="divide-y divide-black/20 text-sm">
         {highlights.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="shrink-0 text-zinc-400">{label}</dt>
-            <dd className="min-w-0 break-words text-right font-semibold">{value}</dd>
+          <div key={label} className="flex justify-between gap-3 py-1.5">
+            <dt className="max-w-[52%] shrink-0 font-medium">{label}</dt>
+            <dd className="text-right font-extrabold">{value}</dd>
           </div>
         ))}
       </dl>
-      {reactions && <p className="mt-5 text-sm text-zinc-300">🔥 {reactions.fogo} · 👏 {reactions.palmas} · 🤯 {reactions.uau}</p>}
+      {reactions && <p className="mt-3 text-sm font-bold">🔥 {reactions.fogo} · 👏 {reactions.palmas} · 🤯 {reactions.uau}</p>}
     </article>
   );
 }

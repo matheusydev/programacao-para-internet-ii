@@ -6,7 +6,7 @@ Construir um app de retrospectiva da atividade pública de um usuário do GitHub
 
 ## Etapas de implementação
 
-As 10 etapas estão concluídas e passaram pela revisão final registrada no fim deste arquivo. Falta só publicar na Vercel.
+As 10 etapas estão concluídas e passaram pela revisão final registrada no fim deste arquivo. A etapa 15 registra o redesign da interface e a revisão do fluxo de entrada.
 
 1. **Roteamento (concluída):** iniciar o app Next.js 16 e organizar as rotas `/`, `/ranking`, `/[usuario]` e `/[usuario]/[tela]` sob um route group; adicionar a rota de compartilhamento completa e a intercepting route para abrir o compartilhamento em modal.
 2. **Layouts (concluída):** criar o layout raiz com metadata e `next/font`; estruturar o layout do player para manter a barra de progresso entre telas.
@@ -68,3 +68,4 @@ As 10 etapas estão concluídas e passaram pela revisão final registrada no fim
 | 11. Deploy na Vercel | O "á" no caminho da pasta derrubava o Turbopack no build da Vercel, e os espaços invalidavam o nome da função ("must not contain any space"). | O caminho da pasta entra no build e no nome das funções, então precisa evitar acentos e espaços. A solução foi renomear a pasta para `I-NextJS-Pratica-de-Recursos-principais`. |
 | 13. Nova tela inicial | A Home só tinha o formulário e uma lista dos mais vistos, e não mostrava que outras pessoas já usavam o app. | Cada bloco com dados fica no próprio `<Suspense>`, então um não espera o outro. Com a mesma tag `wrapped-ranking`, gerar um Wrapped atualiza contador, mural e destaques de uma vez. O ano vem do banco, porque `new Date()` não pode ser usado em uma página pré-renderizada. |
 | 14. Stories em tela cheia | O cabeçalho do site e a navegação no rodapé ocupavam espaço no quadro. | O layout persistente mantém a barra e a trilha sonora entre telas, com controles sobre o conteúdo, gestos no celular e links laterais no desktop. |
+| 15. Redesign e fluxo direto | A busca e os links passavam pela capa. As mudanças de tema e o espaço limitado do player exigiam cuidado com contraste, nomes longos e números grandes. | Centralizar a primeira rota em `getFirstStoryHref` permite abrir os stories após salvar e manter a capa para atualização e compartilhamento. A Home usa seções claras e escuras, cards responsivos e estilos compartilhados. No player, separar controles da área rolável e dimensionar o texto pelo quadro mantém as cinco telas legíveis. A revisão também separou hora de pico e período mais ativo, que podem divergir. |

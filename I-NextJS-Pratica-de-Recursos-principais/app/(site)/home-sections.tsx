@@ -1,3 +1,5 @@
+import { Icon } from "./ui-icon";
+import { getFirstStoryHref } from "@/lib/stories";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -8,27 +10,21 @@ import type { RecentWrapped } from "@/lib/types";
 const MIN_AVATARS = 14;
 const SECONDS_PER_AVATAR = 4;
 
-// O ano vem do Wrapped mais recente, e não de new Date(), porque a Home é pré-renderizada.
-export async function LatestYear() {
-  const [latest] = await getRecentWrappeds();
-  return latest ? ` ${latest.year}` : null;
-}
-
 export async function WrappedCounter() {
   const total = await countWrappeds();
   return (
-    <p className="flex flex-col gap-1">
+    <p className="flex items-center justify-center gap-4 md:border-r-2 md:border-white/40 md:pr-10">
       <span className="text-6xl font-black tabular-nums tracking-tight text-accent sm:text-7xl">{total.toLocaleString("pt-BR")}</span>
-      <span className="text-zinc-400">Wrappeds gerados até agora</span>
+      <span className="max-w-28 text-lg leading-tight font-bold text-white">Wrappeds gerados</span>
     </p>
   );
 }
 
 export function WrappedCounterSkeleton() {
   return (
-    <div className="animate-pulse" aria-busy="true" aria-label="Carregando o contador de Wrappeds">
+    <div className="flex items-center gap-4 animate-pulse" aria-busy="true" aria-label="Carregando o contador de Wrappeds">
       <div className="h-15 w-24 rounded-2xl bg-white/10 sm:h-18" />
-      <div className="mt-1 h-6 w-56 rounded bg-white/10" />
+      <div className="mt-1 h-6 w-28 rounded bg-white/10" />
     </div>
   );
 }
@@ -42,7 +38,7 @@ export async function AvatarWall() {
   const copies = Array.from({ length: itemsPerHalf * 2 - recent.length }, (_, index) => recent[index % recent.length]);
 
   return (
-    <section aria-label="Wrappeds mais recentes">
+    <section className="min-w-0" aria-label="Wrappeds mais recentes">
       <div className="avatar-wall overflow-hidden">
         <div className="avatar-track flex w-max" style={{ "--wall-duration": `${itemsPerHalf * SECONDS_PER_AVATAR}s` } as CSSProperties}>
           <ul className="avatar-list flex">
@@ -53,7 +49,6 @@ export async function AvatarWall() {
           </ul>
         </div>
       </div>
-      <p className="mt-3 text-sm text-zinc-400">Os 20 mais recentes · toque num avatar para abrir o Wrapped</p>
     </section>
   );
 }
@@ -63,8 +58,8 @@ function AvatarLink({ item, isCopy = false }: { item: RecentWrapped; isCopy?: bo
   return (
     <li className="p-2">
       <Link
-        className="block rounded-full ring-2 ring-white/15 hover:ring-accent"
-        href={`/${encodeURIComponent(item.username)}`}
+        className="block rounded-full ring-2 ring-foreground hover:ring-accent focus-visible:outline-accent"
+        href={getFirstStoryHref(item.username)}
         prefetch={isCopy ? false : undefined}
         tabIndex={isCopy ? -1 : undefined}
         title={`@${item.username}`}
@@ -83,30 +78,52 @@ export function AvatarWallSkeleton() {
           <div key={index} className="p-2"><div className="size-16 rounded-full bg-white/10" /></div>
         ))}
       </div>
-      <div className="mt-3 h-5 w-72 max-w-full rounded bg-white/10" />
     </div>
   );
 }
 
+const featuredColors = ["bg-lilac", "bg-bubblegum", "bg-accent", "bg-tangerine", "bg-lilac", "bg-bubblegum"];
+
+function Metric({ name, value }: { name: "star" | "eye"; value: number }) {
+  const label = name === "star"
+    ? (value === 1 ? "Estrela" : "Estrelas")
+    : (value === 1 ? "Visualização" : "Visualizações");
+  const formatted = value.toLocaleString("pt-BR");
+  return (
+    <span className="flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-3">
+      <span className="flex max-w-full flex-wrap items-center justify-center gap-1.5 font-black tracking-tight tabular-nums [overflow-wrap:anywhere]">
+        <Icon name={name} />
+        <span className={formatted.length > 7 ? "text-lg" : "text-xl min-[360px]:text-2xl"}>{formatted}</span>
+      </span>
+      <span className="text-xs font-semibold">{label}</span>
+    </span>
+  );
+}
+
 export async function FeaturedWrappeds() {
-  const featured = (await getMostViewed()).slice(0, 6);
-  if (!featured.length) return <p className="text-zinc-400">Ainda não há Wrappeds. Gere o primeiro!</p>;
+  const featured = (await getMostViewed()).slice(0, featuredColors.length);
+  if (!featured.length) return <p className="font-semibold">Ainda não há Wrappeds. Gere o primeiro!</p>;
 
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-      {featured.map(({ id, username, views, data }) => (
+    <ul className="featured-grid">
+      {featured.map(({ id, username, views, data }, index) => (
         <li key={id}>
-          <Link className="flex h-full flex-col gap-4 rounded-3xl border border-white/10 bg-white/5 p-4 hover:border-accent/60 hover:bg-white/10 sm:p-5" href={`/${encodeURIComponent(username)}`}>
-            <span className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Image className="size-12 rounded-full" src={data.profile.avatarUrl} alt="" width={48} height={48} />
-              <span className="min-w-0">
-                <span className="block truncate font-bold">@{username}</span>
-                <span className="block truncate text-sm text-accent">{data.languages[0]?.name ?? "Sem linguagem"}</span>
-              </span>
+          <Link className={`panel flex h-full flex-col gap-4 border-3 border-black p-5 shadow-[6px_6px_0_black] ${featuredColors[index]}`}
+            href={getFirstStoryHref(username)}>
+            <span className="flex items-center gap-3">
+              <Image className="size-14 shrink-0 rounded-full border-3 border-black bg-paper" src={data.profile.avatarUrl} alt="" width={56} height={56} />
+              <span className="text-xl leading-tight font-black tracking-tight [overflow-wrap:anywhere]">@{username}</span>
             </span>
-            <span className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-zinc-400">
-              <span>{data.totals.stars.toLocaleString("pt-BR")} {data.totals.stars === 1 ? "estrela" : "estrelas"}</span>
-              <span>{views.toLocaleString("pt-BR")} {views === 1 ? "visualização" : "visualizações"}</span>
+            <span className="mt-auto grid grid-cols-2 divide-x-2 divide-black rounded-xl border-2 border-black bg-paper">
+              <Metric name="star" value={data.totals.stars} />
+              <Metric name="eye" value={views} />
+            </span>
+            <span className="flex items-center gap-2 rounded-xl bg-background [overflow-wrap:anywhere] px-4 py-2.5 text-sm font-bold text-foreground">
+              <span className={`size-3 shrink-0 rounded-full ${featuredColors[index]}`} />
+              {data.languages[0]?.name ?? "Sem linguagem"}
+            </span>
+            <span className="flex items-center justify-between text-sm font-extrabold">
+              GitHub Wrapped <Icon name="diagonal" />
             </span>
           </Link>
         </li>
@@ -117,8 +134,8 @@ export async function FeaturedWrappeds() {
 
 export function FeaturedWrappedsSkeleton() {
   return (
-    <div className="grid animate-pulse grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" aria-busy="true" aria-label="Carregando os destaques">
-      {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-44 rounded-3xl bg-white/5 sm:h-31" />)}
+    <div className="featured-grid animate-pulse" aria-busy="true" aria-label="Carregando os destaques">
+      {featuredColors.map((color, index) => <div key={index} className={`panel h-76 ${color}`} />)}
     </div>
   );
 }

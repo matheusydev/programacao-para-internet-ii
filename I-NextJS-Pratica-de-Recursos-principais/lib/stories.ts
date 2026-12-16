@@ -17,3 +17,7 @@ export function getStoryIndex(slug: string | null) {
 export function getStoryHref(username: string, slug: string) {
   return `/${encodeURIComponent(username)}/${slug}`;
 }
+
+export function getFirstStoryHref(username: string) {
+  return getStoryHref(username, stories[0].slug);
+}
