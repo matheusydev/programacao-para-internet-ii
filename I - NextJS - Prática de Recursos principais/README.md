@@ -26,9 +26,9 @@ Aplicação em Next.js 16 para criar retrospectivas da atividade pública de usu
 
 Os grupos `(site)` e `(stories)` e o slot `@modal` organizam o código sem acrescentar segmentos à URL. Abrir `/octocat/compartilhar` diretamente mostra a página completa; chegar a esse endereço por um `<Link>` na capa ou no resumo abre a versão modal.
 
-O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `[tela]`, então a barra permanece montada quando a tela muda. Cada aba registra uma visualização por usuário, marcada no `sessionStorage`.
+O layout das histórias fica no grupo `(stories)`, acima do segmento dinâmico `[tela]`, então a barra permanece montada quando a tela muda. Cada aba registra uma visualização por usuário, marcada no `sessionStorage` só depois de a API confirmar o registro.
 
-O player avança a cada seis segundos. A barra é clicável e as teclas ←/→ voltam ou avançam uma tela; o tempo e a ordem das telas ficam em `lib/stories.ts`.
+O player avança a cada seis segundos. Clicar no terço esquerdo da tela volta, e no resto avança; as teclas ←/→ e os segmentos da barra também trocam de tela. O botão “Pausar” ou a tecla espaço param o avanço, que também para enquanto a aba está escondida, e a barra retoma de onde parou. O tempo e a ordem das telas ficam em `lib/stories.ts`.
 
 As páginas e layouts são Server Components por padrão. `story-progress.tsx` precisa ser Client Component para usar eventos, temporizadores e `useRouter`; `error.tsx` também precisa ser Client Component para chamar `retry()`.
 
@@ -40,7 +40,7 @@ As consultas ao GitHub usam `cacheLife("hours")` e a tag `github-{usuario}`. Wra
 | --- | --- | --- |
 | 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `ranking/page.tsx`, `[usuario]/page.tsx`, `[usuario]/(stories)/[tela]/page.tsx`, `[usuario]/@modal/(.)compartilhar/page.tsx`; `[usuario]/@modal/page.tsx` e `[usuario]/@modal/[...catchAll]/page.tsx` (limpam o slot ao sair do modal) |
 | 2 | Sistema de Layouts | `app/layout.tsx`, `(site)/layout.tsx`, `[usuario]/(stories)/layout.tsx` |
-| 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` |
+| 3 | Sistema de Navegação | `Link` nas páginas; `useRouter` em `[usuario]/(stories)/story-progress.tsx` (clique na tela, setas do teclado e avanço automático) e em `[usuario]/modal-shell.tsx` (`router.back()`) |
 | 4 | Loading e Streaming | `[usuario]/(stories)/[tela]/loading.tsx`, `(site)/page.tsx`, `ranking/page.tsx` |
 | 5 | Tratamento de Erros | `[usuario]/page.tsx` (confere o usuário no GitHub), `[usuario]/not-found.tsx`, `[usuario]/error.tsx`, `[usuario]/(stories)/[tela]/error.tsx`, `[usuario]/(stories)/[tela]/page.tsx` |
 | 6 | Server Components | Páginas e layouts em `app/(site)`; Client Components só onde há interação: `story-progress.tsx` (temporizador, teclado e `useRouter`), `home-form.tsx`, `refresh-button.tsx` e `reaction-form.tsx` (`useActionState`), `error.tsx` (`retry()`), `modal-shell.tsx` (foco, Esc e `router.back()`) e `share-actions.tsx` (área de transferência e `navigator.share`) |
