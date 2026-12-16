@@ -12,9 +12,10 @@ export function SummaryCard({ wrapped, reactions }: { wrapped: WrappedRow; react
   ];
 
   return (
-    <article className="rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-6 text-white">
+    <article className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 p-5 sm:p-6 text-white">
+      <div aria-hidden="true" className="absolute -right-10 -top-10 -z-10 size-40 rounded-full bg-accent/20 blur-2xl" />
       <header className="flex items-center gap-4">
-        <Image className="rounded-full" src={profile.avatarUrl} alt={`Avatar de ${username}`} width={64} height={64} />
+        <Image className="rounded-full ring-2 ring-accent ring-offset-2 ring-offset-zinc-950" src={profile.avatarUrl} alt={`Avatar de ${username}`} width={64} height={64} />
         <div className="min-w-0">
           <h2 className="truncate text-2xl font-bold">{profile.name ?? username}</h2>
           <p className="text-sm font-semibold text-accent">GitHub Wrapped {wrapped.year}</p>

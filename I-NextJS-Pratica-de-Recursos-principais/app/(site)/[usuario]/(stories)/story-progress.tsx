@@ -140,8 +140,20 @@ export function StoryProgress({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="sticky top-0 z-20 flex items-center gap-3 bg-background/90 px-3 py-3 backdrop-blur">
-        <div className="flex flex-1 gap-1" role="group" aria-label={`Tela ${activeIndex + 1} de ${total}`}>
+      <div className="sticky top-0 z-20 bg-background/90 px-3 pb-1 pt-3 backdrop-blur">
+        <div className="flex items-center justify-between gap-3 px-1">
+          <p className="min-w-0 truncate text-sm font-semibold tabular-nums">@{username} · {activeIndex + 1}/{total}</p>
+          <button
+            type="button"
+            aria-pressed={isPaused}
+            className="w-32 shrink-0 rounded-full border border-white/20 py-1 text-sm font-medium hover:bg-white/10"
+            onClick={() => setIsPaused((paused) => !paused)}
+          >
+            {/* \uFE0E pede o símbolo como texto, para o celular não trocar o ▶ por um emoji. */}
+            <span aria-hidden="true">{isPaused ? "▶\uFE0E" : "❚❚"}</span> {isPaused ? "Continuar" : "Pausar"}
+          </button>
+        </div>
+        <div className="mt-1 flex gap-1" role="group" aria-label={`Tela ${activeIndex + 1} de ${total}`}>
           {stories.map((story, index) => (
             <button
               key={story.slug}
@@ -153,7 +165,7 @@ export function StoryProgress({ children }: { children: ReactNode }) {
             >
               <span className="h-1 w-full overflow-hidden rounded-full bg-white/20">
                 <span
-                  className="block h-full rounded-full bg-accent"
+                  className="block h-full rounded-full bg-white"
                   style={{ width: index < activeIndex ? "100%" : index === activeIndex ? `${progress}%` : "0%" }}
                 />
               </span>
@@ -161,14 +173,6 @@ export function StoryProgress({ children }: { children: ReactNode }) {
           ))}
           <span className="sr-only" aria-live="polite">Tela {activeIndex + 1} de {total}</span>
         </div>
-        <button
-          type="button"
-          aria-pressed={isPaused}
-          className="w-24 rounded-full border border-white/20 py-1 text-sm font-medium hover:bg-white/10"
-          onClick={() => setIsPaused((paused) => !paused)}
-        >
-          {isPaused ? "Continuar" : "Pausar"}
-        </button>
       </div>
       <div
         className="story-stage mx-3 flex min-h-[72svh] cursor-pointer flex-col rounded-[2rem]"
